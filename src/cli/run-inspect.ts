@@ -38,7 +38,7 @@ export function formatReport(model: LibraryModel): string {
   if (angularItems.length > 0) {
     lines.push('  angular items (name, selector, inputs/outputs, sources):');
     for (const apiItem of angularItems.slice(0, 40)) {
-      const selectorText = apiItem.selector ?? apiItem.pipeName ?? '';
+      const selectorText = apiItem.selector ?? apiItem.pipeName ?? '(no selector)';
       lines.push(`    ${apiItem.name}  ${selectorText}  in=${apiItem.inputs.length} out=${apiItem.outputs.length}  [${apiItem.sources.join(', ')}]`);
     }
     if (angularItems.length > 40) lines.push(`    (+${angularItems.length - 40} more)`);
