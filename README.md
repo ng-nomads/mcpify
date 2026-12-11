@@ -13,31 +13,116 @@ mcpify reads the library that is **installed in `node_modules`**, plus any docs 
 
 mcpify reads files only. It never runs library code and makes no network calls.
 
-## Quick start (in an app)
+## Get started and check it works
 
-```sh
-npx @ng-nomads/mcpify config --package @acme/ui
-```
+Do these steps in an app that already has the library installed (here `@acme/ui`). Run the commands in the app root, the folder with `package.json` and `node_modules`. You need Node 20 or later. `--docs <dir>` (without a package name) works only with one library.
 
-This prints the config for Claude Code, Cursor and VS Code. For Claude Code, run in the app folder:
-
-```sh
-claude mcp add --scope project acme-ui -- npx -y @ng-nomads/mcpify@0.1.0 --package @acme/ui
-```
-
-Then ask the assistant: *"Add an acme-button that saves the form"*. It calls `get_component` and `get_usage` before it writes the template.
-
-Check what mcpify finds:
+### 1. Try it without an editor
 
 ```sh
 npx @ng-nomads/mcpify inspect --package @acme/ui
 ```
 
+```text
+@acme/ui 1.2.0
+  entry points: @acme/ui, @acme/ui/testing, @acme/ui/tooltip
+  items: component 6, directive 2, pipe 1, service 1, ngmodule 1, function 1, constant 1, type 2
+  examples: 1, pages: 1
+  sources:
+    package   found  entryPoints=3 moduleFiles=4 component=6 type=2 constant=1 ngmodule=1 service=1 pipe=1 function=1 directive=2
+      at node_modules/@acme/ui/package.json
+      at node_modules/@acme/ui/README.md
+    shipped   not found
+    neo-docs  not found
+    compodoc  not found
+    storybook not found
+  angular items (name, selector, inputs/outputs, sources):
+    ButtonComponent  acme-button  in=5 out=2  [package]
+    CardComponent  acme-card  in=2 out=1  [package]
+    ConfirmDialogComponent  (no selector)  in=0 out=0  [package]
+    TooltipDirective  [acmeTooltip]  in=2 out=0  [package]
+    ...
+```
+
+Look for these lines:
+
+- **`entry points`**: the import paths of the library. They must be the paths that you import from.
+- **`items`**: the counts per kind. A component library has more than 0 components.
+- **`package   found`**: mcpify read the installed package. This is the baseline, and it works without any docs.
+- **The other sources**: `found` or `not found` for the data file that the library ships (`shipped`), neo-docs, Compodoc and Storybook. `not found` is normal: step 4 adds docs data.
+
+### 2. Add it to the editor
+
+`mcpify config` prints the config for each editor, with a pinned mcpify version:
+
+```sh
+npx @ng-nomads/mcpify config --package @acme/ui --editor claude    # or cursor, vscode
+```
+
+- **Claude Code.** Run the printed command in the app root:
+
+  ```sh
+  claude mcp add --scope project acme-ui -- npx -y @ng-nomads/mcpify@0.1.0 --package @acme/ui
+  ```
+
+  `--scope project` writes `.mcp.json` in the app root, so the whole team gets it from git. Without it, the server is for you only. Start `claude` in the app root and type `/mcp`: `acme-ui` shows as connected, with 8 tools.
+
+- **Cursor.** Put the printed JSON in `.cursor/mcp.json`. Open **Cursor Settings > MCP**: `acme-ui` shows with a green dot and its 8 tools.
+
+- **VS Code (Copilot).** Put the printed JSON in `.mcp.json` at the workspace root (VS Code reads the `mcpServers` format there). Run **MCP: List Servers** from the Command Palette: `acme-ui` shows as running. Older setups use `.vscode/mcp.json` with a `servers` object. `config` prints that form too, but VS Code marks it as deprecated.
+
+### 3. Check it works
+
+Ask the assistant in agent mode:
+
+1. *"Which components does @acme/ui have for dates?"*
+2. *"Show me how to use `<acme-button>` with a loading state."*
+3. *"What inputs does acme-date-picker take?"*
+
+A good answer:
+
+- shows tool calls (for example `search_components`, `get_component`, `get_usage`) in the transcript;
+- names real selectors and inputs from the package, and imports from a real entry point, for example `import { ButtonComponent } from '@acme/ui';`;
+- says so when the library does not have a thing (for example no `loading` input), and does not invent one.
+
+If the answer has no tool calls, the server is not connected (see step 2). If the answer names selectors that do not exist, the assistant did not call the tools: ask it to use the `acme-ui` tools.
+
+### 4. Add Storybook, Compodoc or neo-docs data
+
+The library team can publish its docs data with the package (see [For library authors](#for-library-authors-ship-richer-data)). When the data is somewhere else (for example a built Storybook in a docs repo that you have checked out), point mcpify to it. A docs folder belongs to one library, so name the library:
+
+```sh
+npx @ng-nomads/mcpify inspect --package @acme/ui --docs @acme/ui=../acme-ui-docs/storybook-static
+```
+
+The `storybook` line now shows `found`, with counts (`indexEntries`, `storiesFiles`, `stories`), and the items show `[package, storybook]`. For Compodoc, point to the folder with `documentation.json`. For neo-docs, point to its `data/` folder. Then print the editor config again with the same `--docs` value:
+
+```sh
+npx @ng-nomads/mcpify config --package @acme/ui --docs @acme/ui=../acme-ui-docs/storybook-static
+```
+
+With one `--package`, the short form `--docs <dir>` also works. With more than one `--package`, mcpify stops with an error and asks for `--docs <package>=<dir>`.
+
+### 5. Troubleshooting
+
+| Problem | What to do |
+| --- | --- |
+| `Package "@acme/ui" is not installed in ...` | Run the command in the app root, or add `--root <app folder>` (in a monorepo: `--root apps/shop`). Run `npm install` first. |
+| `items: component 0` | The package is not a partially compiled Angular package (APF, Angular 12 or later), or the library is a workspace library that you import from source (a `tsconfig` path, not `node_modules`). Build the library and use `--dist dist/acme-ui` instead of `--package`. |
+| Node errors, or `npx` does not start | Run `node -v`: you need Node 20 or later. An editor started from the dock can use another Node than your terminal. Set `command` in the config to the full path of `npx` (`which npx`). |
+| A line `mcpify: serving @acme/ui@1.2.0 over stdio.` | This is normal. mcpify writes its messages to stderr, because stdout is for MCP messages only. Do not redirect stderr to stdout in a wrapper script. |
+| Where are the logs? | **Claude Code:** `/mcp` shows the status and the error. `claude --debug` prints the server output. **Cursor:** open the Output panel and select the MCP logs channel. **VS Code:** run **MCP: List Servers**, select the server, then **Show Output**. |
+| The assistant gets docs of the wrong library | Use `--docs <package>=<dir>` for each docs folder. |
+
+### For library authors: ship richer data
+
+Your users get the API from the package with no work from you. To give them your Storybook stories, Compodoc text or neo-docs pages too, run `npx @ng-nomads/mcpify init` one time in the library repo, and `npm run build:mcp` after each library build. Your package then has `mcp/library.json`, and your users get it with the same command, without `--docs`. See [Author mode](#author-mode).
+
 ## Two modes, one core
 
 | Mode | Who | What to do |
 | --- | --- | --- |
-| **Consumer** | A team that uses a library | Add the MCP server to the editor (above). mcpify reads the installed package. More than one library: repeat `--package`. |
+| **Consumer** | A team that uses a library | Add the MCP server to the editor (see [Get started](#get-started-and-check-it-works)). mcpify reads the installed package. More than one library: repeat `--package` and give each docs folder its library (`--docs <package>=<dir>`). |
 | **Author** | The team that makes a library | Run `npx @ng-nomads/mcpify init` one time. Your build then writes `mcp/library.json` into the published package, with the docs from your Storybook, Compodoc or neo-docs. Consumers get those docs with the same command. |
 
 ### Author mode
@@ -98,23 +183,26 @@ or `.mcp.json` in the app root:
 </details>
 
 <details>
-<summary><strong>VS Code (Copilot)</strong> — <code>.vscode/mcp.json</code></summary>
+<summary><strong>VS Code (Copilot)</strong> — <code>.mcp.json</code> at the workspace root</summary>
 
 ```json
 {
-  "servers": {
+  "mcpServers": {
     "acme-ui": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@ng-nomads/mcpify@0.1.0", "--package", "@acme/ui"]
+      "args": ["-y", "@ng-nomads/mcpify@0.1.0", "--package", "@acme/ui"],
+      "tools": ["*"]
     }
   }
 }
 ```
 
+Older setups use `.vscode/mcp.json` with a top-level `servers` object (same entry, without `tools`). VS Code marks that form as deprecated.
+
 </details>
 
-In a monorepo, add `"--root", "apps/shop"` so mcpify finds the right `node_modules`. Add `"--docs", "<dir>"` to read docs data that is not in the package (for example a built Storybook).
+In a monorepo, add `"--root", "apps/shop"` so mcpify finds the right `node_modules`. Add `"--docs", "@acme/ui=<dir>"` to read docs data that is not in the package (for example a built Storybook). More than one library: repeat `"--package", "<name>"`, and give each docs folder its library.
 
 ## Tools
 
@@ -132,6 +220,8 @@ All tools are read-only. The names match the planned neo-docs MCP tools, so an a
 | `search_docs` | `query`, `library?`, `limit?` | Full-text hits over pages, descriptions and examples, with ids for the other tools. |
 
 **Internal entry points.** `list_components` and `search_components` hide items from an import path with a `private` or `testing` segment (for example `@angular/cdk/testing` or `@angular/cdk/coercion/private`). Set `includeInternal: true`, or start the server with `--include-internal`, to show them. `get_component` finds them by name at all times.
+
+**No selector.** Angular gives a component without a selector the internal placeholder `ng-component`. mcpify does not show it: such an item shows *no selector (base class or used by routing/dialogs only)*. `get_usage` writes no template for it. It says to extend a base class (an abstract class, or one that other library classes extend), to open a dialog with a dialog service, or to use a page as a route component, when the model can tell. Otherwise it says that there is no template usage.
 
 **Defaults.** A default from the package is shown only when it is a plain literal (a string, number, boolean, `null`, or an array or object of those). Any other default shows as `computed` (*default is computed at runtime*). The source expression is never shown.
 
@@ -157,15 +247,17 @@ mcpify fills one model of the library from each source it finds. The best source
 ## CLI
 
 ```text
-mcpify [--package <name>]... [--root <dir>] [--docs <dir>]... [--include-internal]
+mcpify [--package <name>]... [--root <dir>] [--docs <package>=<dir>]... [--include-internal]
                                                                 serve over stdio (default)
-mcpify inspect (--package <name> | --dist <dir>) [--json]       print what each source found
+mcpify inspect (--package <name> | --dist <dir>)... [--docs <package>=<dir>]... [--json]
+                                                                print what each source found
 mcpify build [--dist <dir>] [--docs <dir>]... [--out <file>]     write mcp/library.json into a built package
 mcpify init [--project <dir>] [--dry-run]                       set up a library repo (author mode)
-mcpify config --package <name> [--editor claude|cursor|vscode]  print the editor config
+mcpify config --package <name> [--docs <package>=<dir>]... [--editor claude|cursor|vscode]
+                                                                print the editor config
 ```
 
-Node 20 or later.
+Node 20 or later. `--docs <dir>` (without a package name) works only with one library.
 
 ## Security
 

@@ -6,7 +6,7 @@ mcpify gives an Angular library an MCP server. An AI coding assistant in an app 
 
 | Mode | Who | Command | Reads |
 | --- | --- | --- | --- |
-| Consumer | A team that uses the library | `npx @ng-nomads/mcpify --package @acme/ui` | The package in `node_modules`, plus the data file that the package ships (if any), plus `--docs <dir>` (if given). |
+| Consumer | A team that uses the library | `npx @ng-nomads/mcpify --package @acme/ui` | The package in `node_modules`, plus the data file that the package ships (if any), plus `--docs @acme/ui=<dir>` (if given). |
 | Author | The team that makes the library | `npx @ng-nomads/mcpify init`, then `mcpify build` in the library build | The built package (`dist/...`) and the docs in the library repo (Storybook, Compodoc, neo-docs). It writes `mcp/library.json` into the built package. |
 
 Both modes use the same pipeline:
@@ -20,7 +20,7 @@ locate package -> run adapters -> merge into one LibraryModel -> serve tools (st
 One `LibraryModel` per library (`src/model/library-model.ts`, `schemaVersion: 1`):
 
 - `name`, `version`, `description`, `angularVersion`, `entryPoints[]` (import path, types file, module file).
-- `items[]`: one per public export. `kind` is `component`, `directive`, `pipe`, `service`, `ngmodule`, `class`, `function`, `constant` or `type`. An Angular item has `selector` or `pipeName`, `exportAs`, `standalone`, `inputs[]` (public name, property, type, required, default, description, `signal`/`model`/`decorator`), `outputs[]`, `slots[]` (`ng-content` selectors), `methods[]` (services), `exports[]` (NgModules), `signature` (functions, constants, types).
+- `items[]`: one per public export. A component or directive without a selector has no `selector` (Angular's placeholder `ng-component` is dropped). `extends` and `abstract` tell if it is a base class. `kind` is `component`, `directive`, `pipe`, `service`, `ngmodule`, `class`, `function`, `constant` or `type`. An Angular item has `selector` or `pipeName`, `exportAs`, `standalone`, `inputs[]` (public name, property, type, required, default, description, `signal`/`model`/`decorator`), `outputs[]`, `slots[]` (`ng-content` selectors), `methods[]` (services), `exports[]` (NgModules), `signature` (functions, constants, types).
 - `examples[]` (title, owner item, HTML, TypeScript, args), `pages[]` (plain text: README, MDX, neo-docs pages and guides).
 - `sources[]`: one report per adapter: found or not, where, counts, notes.
 
@@ -73,6 +73,10 @@ Official `@modelcontextprotocol/sdk` over stdio. All tools are read-only (`readO
 
 `--package` can repeat. Each tool then takes `library`. Without it, a name lookup searches all libraries.
 
+A docs folder belongs to one library: `--docs <package>=<dir>`. The short form `--docs <dir>` works only with one library; with more than one, the CLI stops with an error. So the Storybook of one library is never attached to another library. `config` writes the explicit form.
+
+`get_usage` for an item without a selector writes no template. It says to extend it (abstract, or other library classes extend it), to open it with a dialog service (the name ends in Dialog, Modal, Sheet or Drawer) or to use it as a route component (Page, Route, View), else that there is no template usage.
+
 Internal entry points: an import path with a `private` or `testing` segment after the package name (`@angular/cdk/testing`, `@angular/cdk/coercion/private`). `list_components` and `search_components` hide their items by default and say how many they hid. `includeInternal: true` (per call) or `--include-internal` (server default) shows them. `get_component`, `get_usage` and `get_docs` find them by name at all times.
 
 Security:
@@ -101,11 +105,11 @@ We pick option 1:
 ## 7. CLI
 
 ```text
-mcpify [--package <name>]... [--root <dir>] [--docs <dir>]... [--include-internal]   serve over stdio (default)
+mcpify [--package <name>]... [--root <dir>] [--docs <package>=<dir>]... [--include-internal]   serve over stdio (default)
 mcpify init [--project <dir>] [--dry-run]                        author mode setup
 mcpify build [--dist <dir>] [--docs <dir>]... [--out <file>]      write the data file
-mcpify inspect --package <name> | --dist <dir> [--json]          print what each source found
-mcpify config --package <name> [--editor claude|cursor|vscode]   print the editor config
+mcpify inspect (--package <name> | --dist <dir>)... [--docs <package>=<dir>]... [--json]   print what each source found
+mcpify config --package <name> [--docs <package>=<dir>]... [--editor claude|cursor|vscode]   print the editor config (VS Code: workspace .mcp.json, mcpServers)
 ```
 
 ## 8. Decisions (owner, before 0.1.0)
