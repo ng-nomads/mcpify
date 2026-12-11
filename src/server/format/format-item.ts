@@ -1,7 +1,7 @@
 /**
  * Writes the API of one item as compact markdown text for an assistant.
  */
-import type { ApiItem, InputMember, LibraryModel, OutputMember } from '../../model/library-model.js';
+import { COMPUTED_DEFAULT, COMPUTED_DEFAULT_NOTE, type ApiItem, type InputMember, type LibraryModel, type OutputMember } from '../../model/library-model.js';
 import { summarize } from '../../shared/text/clean-text.js';
 import { findOwnerModule } from '../../usage/write-usage.js';
 
@@ -58,7 +58,8 @@ function writeHeader(model: LibraryModel, apiItem: ApiItem): string[] {
 function writeInput(input: InputMember, detail: Detail): string {
   const parts = [`- \`${input.name}\``];
   if (input.type) parts.push(`: \`${input.type}\``);
-  if (input.defaultValue !== undefined) parts.push(` = \`${input.defaultValue}\``);
+  if (input.defaultValue === COMPUTED_DEFAULT) parts.push(` = computed (${COMPUTED_DEFAULT_NOTE})`);
+  else if (input.defaultValue !== undefined) parts.push(` = \`${input.defaultValue}\``);
   const flags = [input.required ? 'required' : '', input.api === 'model' ? 'model, two-way' : input.api ?? '', input.deprecated ? 'deprecated' : ''].filter(Boolean);
   if (flags.length > 0) parts.push(` (${flags.join(', ')})`);
   if (input.property && input.property !== input.name && detail === 'full') parts.push(` [property \`${input.property}\`]`);

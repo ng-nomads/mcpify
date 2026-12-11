@@ -8,6 +8,7 @@ import ts from 'typescript';
 import { readCalleeName, readPropertyName } from '../../../shared/ast/parse-source.js';
 import { evaluateLiteral, isPlainRecord } from '../../../shared/ast/evaluate-literal.js';
 import { truncateText } from '../../../shared/text/clean-text.js';
+import { COMPUTED_DEFAULT } from '../../../model/library-model.js';
 
 /** The facts of one class. */
 export interface ClassFacts {
@@ -103,6 +104,30 @@ function readExportNames(sourceFile: ts.SourceFile): Map<string, string> {
   return names;
 }
 
+/**
+ * Returns the default as text when it is a plain literal, else `computed`.
+ * A raw expression (`this.#config?.count || 1`) is never shown: it can leak
+ * internals and it does not tell the user the real value.
+ */
 function toDefaultText(node: ts.Expression): string {
+  if (!isPlainLiteral(node, 0)) return COMPUTED_DEFAULT;
   return truncateText(node.getText().replace(/\s+/g, ' '), MAX_DEFAULT_LENGTH);
+}
+
+/** Returns true for a string, number, boolean, null, or an array or object of those. */
+export function isPlainLiteral(node: ts.Expression, depth: number): boolean {
+  if (depth > 4) return false;
+  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) || ts.isNumericLiteral(node)) return true;
+  if (node.kind === ts.SyntaxKind.TrueKeyword || node.kind === ts.SyntaxKind.FalseKeyword || node.kind === ts.SyntaxKind.NullKeyword) return true;
+  if (ts.isPrefixUnaryExpression(node)) return node.operator === ts.SyntaxKind.MinusToken && ts.isNumericLiteral(node.operand);
+  if (ts.isArrayLiteralExpression(node)) return node.elements.every((element) => isPlainLiteral(element, depth + 1));
+  if (ts.isObjectLiteralExpression(node)) {
+    return node.properties.every(
+      (property) =>
+        ts.isPropertyAssignment(property) &&
+        (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name) || ts.isNumericLiteral(property.name)) &&
+        isPlainLiteral(property.initializer, depth + 1),
+    );
+  }
+  return false;
 }

@@ -21,6 +21,12 @@ export type ItemKind =
   | 'constant'
   | 'type';
 
+/** The default value text when the default is not a plain literal (it is computed at run time). */
+export const COMPUTED_DEFAULT = 'computed';
+
+/** The note that goes with a computed default. */
+export const COMPUTED_DEFAULT_NOTE = 'default is computed at runtime';
+
 /** How an input is declared. */
 export type InputApi = 'signal' | 'model' | 'decorator';
 
@@ -33,7 +39,10 @@ export interface InputMember {
   /** The type that the input accepts. */
   type?: string;
   required?: boolean;
-  /** The default value as source text, for example `'line'` or `false`. */
+  /**
+   * The default value as source text, for example `'line'` or `false`.
+   * `computed` (no quotes) when the package default is not a plain literal.
+   */
   defaultValue?: string;
   description?: string;
   deprecated?: string;

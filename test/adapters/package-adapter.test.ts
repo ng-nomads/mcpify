@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { packageAdapter } from '../../src/adapters/package/read-package-source.js';
 import { readEntryPoints } from '../../src/adapters/package/read-entry-points.js';
+import { readClassFacts } from '../../src/adapters/package/fesm/read-class-facts.js';
+import { parseSource } from '../../src/shared/ast/parse-source.js';
 import { ACME_PACKAGE } from '../support/fixture-paths.js';
 
 const packageJson = JSON.parse(readFileSync(join(ACME_PACKAGE, 'package.json'), 'utf8'));
@@ -12,7 +14,7 @@ const byName = (name: string) => result.items.find((candidate) => candidate.name
 describe('package adapter', () => {
   it('reads the entry points from the exports map, primary first', () => {
     const entries = readEntryPoints(ACME_PACKAGE, packageJson);
-    expect(entries.map((entry) => entry.importPath)).toEqual(['@acme/ui', '@acme/ui/tooltip']);
+    expect(entries.map((entry) => entry.importPath)).toEqual(['@acme/ui', '@acme/ui/testing', '@acme/ui/tooltip']);
     expect(result.library).toMatchObject({ name: '@acme/ui', version: '1.2.0', angularVersion: '^20.0.0' });
   });
 
@@ -67,6 +69,19 @@ describe('package adapter', () => {
     expect(byName('AcmeUiOptions').signature).toContain('buttonVariant?: AcmeButtonVariant');
   });
 
+  it('keeps literal defaults and turns any other default into "computed"', () => {
+    const position = byName('TooltipDirective').inputs!.find((input) => input.name === 'acmeTooltipPosition')!;
+    expect(position.defaultValue).toBe('computed');
+    const facts = readClassFacts(parseSource('x.mjs', `class X {
+      a = input([1, 'two', { three: true, four: null }]);
+      b = input(-1);
+      c = input(this.config?.c || 1);
+      d = input(\`\${prefix}-id\`);
+      e = input({ ...base });
+    }`)).get('X')!;
+    expect(Object.fromEntries(facts.defaults)).toEqual({ a: "[1, 'two', { three: true, four: null }]", b: '-1', c: 'computed', d: 'computed', e: 'computed' });
+  });
+
   it('turns JSDoc @example into an example and the README into a page', () => {
     expect(result.examples).toEqual([expect.objectContaining({ itemName: 'ButtonComponent', html: '<acme-button label="Save" variant="filled" />' })]);
     expect(result.pages[0]).toMatchObject({ id: 'readme', title: 'README' });
@@ -75,6 +90,6 @@ describe('package adapter', () => {
 
   it('reports what it read', () => {
     expect(result.report.found).toBe(true);
-    expect(result.report.counts).toMatchObject({ entryPoints: 2, component: 2, directive: 1, pipe: 1, service: 1 });
+    expect(result.report.counts).toMatchObject({ entryPoints: 3, component: 2, directive: 2, pipe: 1, service: 1 });
   });
 });
