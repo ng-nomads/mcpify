@@ -32,7 +32,7 @@ An adapter is a pure reader. It gets the package folder and the docs folders. It
 
 | Adapter | Reads | Gives |
 | --- | --- | --- |
-| `package` (always) | `package.json` `exports`, `.d.ts` (re-exports and chunks through the type checker), FESM `.mjs`, `README.md` | Public API: kinds, selectors, inputs (signal and decorator), outputs, models, exportAs, standalone, content slots, types, JSDoc, defaults (from `input(...)` and field values), entry points. |
+| `package` (always) | `package.json` `exports`, `.d.ts` (re-exports and chunks through the type checker), FESM `.mjs`, `README.md` | Public API: kinds, selectors, inputs (signal and decorator), outputs, models, exportAs, standalone, content slots, types, JSDoc, defaults (from `input(...)` and field values: plain literals only, else `computed`), entry points. |
 | `shipped` | `mcp/library.json` in the package (from `mcpify build`) | The full model of the author build, with docs the consumer cannot see. |
 | `storybook` | `storybook-static/index.json` or `stories.json`, `*.stories.ts` (CSF), `*.mdx` | Story list, args, argTypes (description, default, options), story templates, docs descriptions, MDX text. |
 | `compodoc` | `documentation.json` | Descriptions, input and output docs, defaults, service methods, `@example` tags. |
@@ -52,6 +52,8 @@ Later: TypeDoc JSON and `custom-elements.json`. Neither is in v1: few Angular li
 | Text: description, deprecated | shipped, neo-docs, package, compodoc, storybook |
 | Defaults | neo-docs, shipped, package, compodoc, storybook |
 
+Defaults from the FESM files: a plain literal (string, number, boolean, `null`, or an array or object of those) is kept as text. Any other expression becomes `computed`, and the tools show "default is computed at runtime". The expression itself is never shown: it can show internals, and it does not give the real value.
+
 Examples and pages are not merged. They are joined, with duplicate code removed.
 
 ## 5. MCP server
@@ -61,8 +63,8 @@ Official `@modelcontextprotocol/sdk` over stdio. All tools are read-only (`readO
 | Tool | Input | Returns |
 | --- | --- | --- |
 | `library_info` | `library?` | Name, version, Angular version, entry points, sources found, counts. |
-| `list_components` | `library?`, `kind?`, `entryPoint?`, `limit?` | One line per item: kind, name, selector, import path, summary. |
-| `search_components` | `query`, `library?`, `limit?` | Items that match by name, selector or description. |
+| `list_components` | `library?`, `kind?`, `entryPoint?`, `limit?`, `includeInternal?` | One line per item: kind, name, selector, import path, summary. |
+| `search_components` | `query`, `library?`, `limit?`, `includeInternal?` | Items that match by name, selector or description. |
 | `get_component` | `name`, `library?`, `detail?` (`short`/`full`) | The full API of one item. `name` is a class name, selector or pipe name. |
 | `get_usage` | `name`, `library?`, `inputs?` | A minimal correct import and template, made from the model. |
 | `get_examples` | `name`, `library?`, `limit?` | Stories and examples with code. |
@@ -70,6 +72,8 @@ Official `@modelcontextprotocol/sdk` over stdio. All tools are read-only (`readO
 | `search_docs` | `query`, `library?`, `limit?` | Full-text hits over pages, descriptions and examples, with ids for `get_docs`. |
 
 `--package` can repeat. Each tool then takes `library`. Without it, a name lookup searches all libraries.
+
+Internal entry points: an import path with a `private` or `testing` segment after the package name (`@angular/cdk/testing`, `@angular/cdk/coercion/private`). `list_components` and `search_components` hide their items by default and say how many they hid. `includeInternal: true` (per call) or `--include-internal` (server default) shows them. `get_component`, `get_usage` and `get_docs` find them by name at all times.
 
 Security:
 
@@ -97,14 +101,21 @@ We pick option 1:
 ## 7. CLI
 
 ```text
-mcpify [--package <name>]... [--root <dir>] [--docs <dir>]...   serve over stdio (default)
+mcpify [--package <name>]... [--root <dir>] [--docs <dir>]... [--include-internal]   serve over stdio (default)
 mcpify init [--project <dir>] [--dry-run]                        author mode setup
 mcpify build [--dist <dir>] [--docs <dir>]... [--out <file>]      write the data file
 mcpify inspect --package <name> | --dist <dir> [--json]          print what each source found
 mcpify config --package <name> [--editor claude|cursor|vscode]   print the editor config
 ```
 
-## 8. Code layout
+## 8. Decisions (owner, before 0.1.0)
+
+- Hide internal entry points (`private`, `testing`) in the list and search tools by default (section 5).
+- Show only literal defaults; others are `computed` (section 4).
+- Tests stay in `test/`, outside `src/`, so the package holds only `dist/`.
+- Stay on `@modelcontextprotocol/sdk` 1.x.
+
+## 9. Code layout
 
 Feature folders with sub-features. At most 8 source files per folder. Files are 100–200 lines (300 only with a written size exception). ASD-STE100 names: a verb and a noun for functions and files (`read-story-index.ts`), a noun for types.
 

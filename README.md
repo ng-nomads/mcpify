@@ -123,13 +123,17 @@ All tools are read-only. The names match the planned neo-docs MCP tools, so an a
 | Tool | Input | Returns |
 | --- | --- | --- |
 | `library_info` | `library?` | Name, version, Angular version, entry points, counts, the sources found. |
-| `list_components` | `library?`, `kind?`, `entryPoint?`, `limit?` | One line per item: kind, selector, import path, summary. |
-| `search_components` | `query`, `library?`, `limit?` | Items that match by name, selector, inputs or description. |
+| `list_components` | `library?`, `kind?`, `entryPoint?`, `limit?`, `includeInternal?` | One line per item: kind, selector, import path, summary. |
+| `search_components` | `query`, `library?`, `limit?`, `includeInternal?` | Items that match by name, selector, inputs or description. |
 | `get_component` | `name`, `library?`, `detail?` | The API of one item: import, selector, inputs (type, default, required, signal/model), outputs, content slots, methods. `name` is a class name, selector or pipe name. |
 | `get_usage` | `name`, `library?`, `inputs?` | A minimal correct import, `imports` array and template, made from the API. Non-standalone items import their NgModule. |
 | `get_examples` | `name?`, `library?`, `limit?` | Stories and examples with HTML and TypeScript. |
 | `get_docs` | `name?` or `page?`, `library?` | Docs text of an item, or one page (README, MDX, guide). |
 | `search_docs` | `query`, `library?`, `limit?` | Full-text hits over pages, descriptions and examples, with ids for the other tools. |
+
+**Internal entry points.** `list_components` and `search_components` hide items from an import path with a `private` or `testing` segment (for example `@angular/cdk/testing` or `@angular/cdk/coercion/private`). Set `includeInternal: true`, or start the server with `--include-internal`, to show them. `get_component` finds them by name at all times.
+
+**Defaults.** A default from the package is shown only when it is a plain literal (a string, number, boolean, `null`, or an array or object of those). Any other default shows as `computed` (*default is computed at runtime*). The source expression is never shown.
 
 ## Sources
 
@@ -138,7 +142,7 @@ mcpify fills one model of the library from each source it finds. The best source
 | Source | Where mcpify looks | Status |
 | --- | --- | --- |
 | Installed package: `.d.ts` | `package.json` `exports` (or `typings` and nested `package.json` in old packages); re-exports and chunk files | **Done.** Components, directives, pipes, services, NgModules, functions, constants, types. Selectors, `exportAs`, standalone, signal and decorator inputs, aliases, required, `model()`, outputs, `ng-content` selectors, JSDoc, `@deprecated`, `@example`. |
-| Installed package: FESM `.mjs` | The folders of the entry point modules | **Done.** Input defaults (`input('x')`, field values), content slots from the template. |
+| Installed package: FESM `.mjs` | The folders of the entry point modules | **Done.** Literal input defaults (`input('x')`, field values; other defaults show as `computed`), content slots from the template. |
 | README | The package folder | **Done.** |
 | Shipped data file | `mcp/library.json` (or the `mcpify.data` field) in the package | **Done.** Written by `mcpify build`. |
 | Storybook index | `storybook-static/index.json` or `stories.json` | **Done.** Story list, titles, files. |
@@ -153,7 +157,8 @@ mcpify fills one model of the library from each source it finds. The best source
 ## CLI
 
 ```text
-mcpify [--package <name>]... [--root <dir>] [--docs <dir>]...   serve over stdio (default)
+mcpify [--package <name>]... [--root <dir>] [--docs <dir>]... [--include-internal]
+                                                                serve over stdio (default)
 mcpify inspect (--package <name> | --dist <dir>) [--json]       print what each source found
 mcpify build [--dist <dir>] [--docs <dir>]... [--out <file>]     write mcp/library.json into a built package
 mcpify init [--project <dir>] [--dry-run]                       set up a library repo (author mode)
