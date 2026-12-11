@@ -20,7 +20,25 @@ export interface CliOptions {
   editor: 'claude' | 'cursor' | 'vscode' | 'all';
   isJson: boolean;
   isDryRun: boolean;
+  /** Show items of internal entry points (private, testing) in list and search tools. */
+  isIncludeInternal: boolean;
 }
+
+/** The flags of every command. */
+const CLI_FLAGS = {
+  package: { type: 'string', short: 'p', multiple: true },
+  root: { type: 'string' },
+  docs: { type: 'string', multiple: true },
+  dist: { type: 'string' },
+  out: { type: 'string' },
+  project: { type: 'string' },
+  editor: { type: 'string' },
+  json: { type: 'boolean' },
+  'dry-run': { type: 'boolean' },
+  'include-internal': { type: 'boolean' },
+  help: { type: 'boolean', short: 'h' },
+  version: { type: 'boolean', short: 'v' },
+} as const;
 
 /** Parses the arguments (without `node` and the script path). */
 export function readCliOptions(args: string[]): CliOptions {
@@ -28,19 +46,7 @@ export function readCliOptions(args: string[]): CliOptions {
     args,
     allowPositionals: true,
     strict: true,
-    options: {
-      package: { type: 'string', short: 'p', multiple: true },
-      root: { type: 'string' },
-      docs: { type: 'string', multiple: true },
-      dist: { type: 'string' },
-      out: { type: 'string' },
-      project: { type: 'string' },
-      editor: { type: 'string' },
-      json: { type: 'boolean' },
-      'dry-run': { type: 'boolean' },
-      help: { type: 'boolean', short: 'h' },
-      version: { type: 'boolean', short: 'v' },
-    },
+    options: CLI_FLAGS,
   });
   const first = positionals[0] ?? 'serve';
   if (!(COMMANDS as readonly string[]).includes(first)) throw new Error(`Unknown command "${first}". Run "mcpify help".`);
@@ -61,6 +67,7 @@ export function readCliOptions(args: string[]): CliOptions {
     editor: editor as CliOptions['editor'],
     isJson: values.json ?? false,
     isDryRun: values['dry-run'] ?? false,
+    isIncludeInternal: values['include-internal'] ?? false,
   };
 }
 
@@ -78,7 +85,7 @@ export function readMcpifyVersion(): string {
 export const HELP_TEXT = `mcpify: an MCP server for any Angular library.
 
 Usage:
-  mcpify [--package <name>]... [--root <dir>] [--docs <dir>]...
+  mcpify [--package <name>]... [--root <dir>] [--docs <dir>]... [--include-internal]
       Serve the libraries over stdio (MCP). Default command.
   mcpify inspect (--package <name> | --dist <dir>) [--docs <dir>]... [--json]
       Print what each source found.
@@ -94,6 +101,7 @@ Options:
   --root <dir>          Folder to search node_modules from (default: current folder).
   --docs <dir>          Folder with Storybook, Compodoc, neo-docs data, stories or MDX. Repeatable.
   --dist <dir>          A built package folder (with package.json) instead of --package.
+  --include-internal    serve: also list items of private and testing entry points.
   --json                inspect: print the full model as JSON.
   -h, --help            Show this help.
   -v, --version         Show the version.

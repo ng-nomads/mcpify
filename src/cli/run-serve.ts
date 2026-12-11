@@ -14,5 +14,5 @@ export async function runServe(options: CliOptions, mcpifyVersion: string): Prom
     collectLibrary({ packageName, root: options.root, docsDirs: options.docs }),
   );
   if (options.dist) loaders.push(() => collectLibrary({ packageFolder: options.dist, docsDirs: options.docs }));
-  await startStdioServer(loaders, mcpifyVersion);
+  await startStdioServer(loaders, mcpifyVersion, { includeInternal: options.isIncludeInternal });
 }

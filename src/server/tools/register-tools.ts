@@ -8,6 +8,7 @@ import { registerComponentTools } from './get-component-tool.js';
 import { registerExamplesTool } from './get-examples-tool.js';
 import { registerLibraryInfoTool } from './library-info-tool.js';
 import { registerListTools } from './list-components-tool.js';
+import type { ToolDefaults } from './tool-options.js';
 
 /** The tool names, in the order that the server lists them. */
 export const TOOL_NAMES = [
@@ -22,9 +23,9 @@ export const TOOL_NAMES = [
 ] as const;
 
 /** Registers all tools. */
-export function registerTools(server: McpServer, store: LibraryStore, mcpifyVersion: string): void {
+export function registerTools(server: McpServer, store: LibraryStore, mcpifyVersion: string, defaults: ToolDefaults): void {
   registerLibraryInfoTool(server, store, mcpifyVersion);
-  registerListTools(server, store);
+  registerListTools(server, store, defaults);
   registerComponentTools(server, store);
   registerExamplesTool(server, store);
   registerDocsTools(server, store);

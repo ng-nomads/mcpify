@@ -6,6 +6,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { LibraryStore, type LibraryLoader } from './library-store.js';
 import { registerTools } from './tools/register-tools.js';
+import type { ToolDefaults } from './tools/tool-options.js';
 
 const INSTRUCTIONS = [
   'This server describes installed Angular libraries: components, directives, pipes, services, inputs, outputs, content slots, examples and docs.',
@@ -14,16 +15,20 @@ const INSTRUCTIONS = [
 ].join(' ');
 
 /** Makes a server for the given libraries. */
-export function createServer(loaders: LibraryLoader[], mcpifyVersion: string): { server: McpServer; store: LibraryStore } {
+export function createServer(
+  loaders: LibraryLoader[],
+  mcpifyVersion: string,
+  defaults: ToolDefaults = { includeInternal: false },
+): { server: McpServer; store: LibraryStore } {
   const store = new LibraryStore(loaders);
   const server = new McpServer({ name: 'mcpify', version: mcpifyVersion }, { instructions: INSTRUCTIONS });
-  registerTools(server, store, mcpifyVersion);
+  registerTools(server, store, mcpifyVersion, defaults);
   return { server, store };
 }
 
 /** Makes the server and serves it over stdio until the client closes the pipe. */
-export async function startStdioServer(loaders: LibraryLoader[], mcpifyVersion: string): Promise<void> {
-  const { server, store } = createServer(loaders, mcpifyVersion);
+export async function startStdioServer(loaders: LibraryLoader[], mcpifyVersion: string, defaults?: ToolDefaults): Promise<void> {
+  const { server, store } = createServer(loaders, mcpifyVersion, defaults);
   await server.connect(new StdioServerTransport());
   setImmediate(() => {
     const names = store.getLibraries().map((model) => `${model.name}@${model.version ?? '?'}`);
