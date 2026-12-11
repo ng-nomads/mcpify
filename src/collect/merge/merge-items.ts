@@ -27,6 +27,8 @@ const ITEM_FIELD_ORDER = {
   exports: SHAPE_ORDER,
   signature: SHAPE_ORDER,
   methods: SHAPE_ORDER,
+  extends: SHAPE_ORDER,
+  abstract: SHAPE_ORDER,
   description: TEXT_ORDER,
   deprecated: TEXT_ORDER,
 } as const;

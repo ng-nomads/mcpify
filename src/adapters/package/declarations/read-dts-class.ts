@@ -34,6 +34,8 @@ export function readDtsClass(node: ts.ClassDeclaration, exportName: string, name
     description: jsDoc.description,
     deprecated: jsDoc.deprecated,
     methods: readMethods(node, namespaces, declaration),
+    extends: readBaseClass(node),
+    abstract: node.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.AbstractKeyword) || undefined,
   };
   if (declaration) applyDeclaration(partialItem, declaration, members, namespaces);
   return { item: partialItem, examples: jsDoc.examples };
@@ -112,6 +114,14 @@ function readMethods(node: ts.ClassDeclaration, namespaces: Set<string>, declara
     if (methods.length >= MAX_METHODS) break;
   }
   return methods;
+}
+
+/** Returns the name of the class in `extends`, without namespace or type arguments. */
+function readBaseClass(node: ts.ClassDeclaration): string | undefined {
+  const clause = node.heritageClauses?.find((heritage) => heritage.token === ts.SyntaxKind.ExtendsKeyword);
+  const expression = clause?.types[0]?.expression;
+  if (!expression) return undefined;
+  return expression.getText().split('.').pop();
 }
 
 function readFirstJsDoc(elements: ts.ClassElement[]): JsDocParts {

@@ -44,6 +44,35 @@ describe('writeUsage', () => {
   });
 });
 
+describe('writeUsage for a component without a selector', () => {
+  it('never writes an ng-component template', () => {
+    for (const name of ['FieldBaseComponent', 'ConfirmDialogComponent', 'HostLogicComponent']) {
+      const usage = writeUsage(model, find(name));
+      expect(usage.html).toBeUndefined();
+      expect(usage.code).not.toContain('ng-component');
+      expect(usage.notes[0]).toBe(`${name} has no selector, so it cannot be used in a template.`);
+    }
+  });
+
+  it('says to extend a base class and names its subclasses', () => {
+    const usage = writeUsage(model, find('FieldBaseComponent'));
+    expect(usage.code).toContain("@Component({ selector: 'app-my-field-base', template: '…' })");
+    expect(usage.code).toContain('export class MyFieldBaseComponent extends FieldBaseComponent {}');
+    expect(usage.notes[1]).toBe('It is a base class: extend it. Library classes that extend it: TextFieldComponent.');
+  });
+
+  it('says to open a dialog with a dialog service', () => {
+    const usage = writeUsage(model, find('ConfirmDialogComponent'));
+    expect(usage.code).toContain('this.dialog.open(ConfirmDialogComponent)');
+  });
+
+  it('says only that there is no template usage when the model cannot tell', () => {
+    const usage = writeUsage(model, find('HostLogicComponent'));
+    expect(usage.code).toBe("import { HostLogicComponent } from '@acme/ui';");
+    expect(usage.notes[1]).toContain('There is no template usage.');
+  });
+});
+
 describe('parseSelector', () => {
   it('reads element, attributes and classes of the first selector', () => {
     expect(parseSelector('button[acme-button]:not([disabled]), a[acme-button]')).toEqual({ element: 'button', attributes: [{ name: 'acme-button', value: undefined }], classes: [] });

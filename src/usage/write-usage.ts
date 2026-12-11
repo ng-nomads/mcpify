@@ -4,6 +4,7 @@
  */
 import type { ApiItem, LibraryModel } from '../model/library-model.js';
 import { readTypeAliases, writeTemplate } from './write-template.js';
+import { writeSelectorlessUsage } from './write-selectorless-usage.js';
 
 /** The usage of one item. */
 export interface WrittenUsage {
@@ -21,6 +22,7 @@ export function writeUsage(model: LibraryModel, apiItem: ApiItem, values: Record
   const notes: string[] = [];
   const declarable = apiItem.kind === 'component' || apiItem.kind === 'directive' || apiItem.kind === 'pipe';
   if (!declarable) return writeOtherUsage(apiItem, importPath);
+  if (apiItem.kind !== 'pipe' && !apiItem.selector) return writeSelectorlessUsage(model, apiItem, importPath);
   const owner = findOwnerModule(model, apiItem);
   const importName = owner?.name ?? apiItem.name;
   const ownerPath = owner?.importPath ?? importPath;

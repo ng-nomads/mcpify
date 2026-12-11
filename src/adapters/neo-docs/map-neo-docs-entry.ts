@@ -2,7 +2,7 @@
  * Maps neo-docs data (`library.json` schema 0.x) to partial items,
  * examples and pages. Field names follow the neo-docs extractor output.
  */
-import type { InputApi } from '../../model/library-model.js';
+import { PLACEHOLDER_SELECTOR, type InputApi } from '../../model/library-model.js';
 import type { PartialExample, PartialInput, PartialItem, PartialOutput, PartialPage } from '../../model/source-result.js';
 import { toPlainText } from '../../shared/text/strip-html.js';
 import { toSlug } from '../../shared/text/clean-text.js';
@@ -43,7 +43,7 @@ export function mapNeoDocsEntry(entry: NeoDocsEntry): PartialItem | undefined {
     name,
     kind: entry.kind === 'directive' ? 'directive' : 'component',
     importPath: entry.importFrom,
-    selector: entry.selector,
+    selector: entry.selector && entry.selector !== PLACEHOLDER_SELECTOR ? entry.selector : undefined,
     description: toPlainText(entry.doc),
     deprecated: readDeprecated(entry.deprecated),
     inputs: (entry.inputs ?? []).filter((input) => input.name).map(toInput),

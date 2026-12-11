@@ -82,6 +82,13 @@ describe('package adapter', () => {
     expect(Object.fromEntries(facts.defaults)).toEqual({ a: "[1, 'two', { three: true, four: null }]", b: '-1', c: 'computed', d: 'computed', e: 'computed' });
   });
 
+  it('drops the ng-component placeholder selector and reads extends and abstract', () => {
+    expect(byName('FieldBaseComponent')).toMatchObject({ kind: 'component', abstract: true });
+    expect(byName('FieldBaseComponent').selector).toBeUndefined();
+    expect(byName('ConfirmDialogComponent').selector).toBeUndefined();
+    expect(byName('TextFieldComponent')).toMatchObject({ selector: 'acme-text-field', extends: 'FieldBaseComponent' });
+  });
+
   it('turns JSDoc @example into an example and the README into a page', () => {
     expect(result.examples).toEqual([expect.objectContaining({ itemName: 'ButtonComponent', html: '<acme-button label="Save" variant="filled" />' })]);
     expect(result.pages[0]).toMatchObject({ id: 'readme', title: 'README' });
@@ -90,6 +97,6 @@ describe('package adapter', () => {
 
   it('reports what it read', () => {
     expect(result.report.found).toBe(true);
-    expect(result.report.counts).toMatchObject({ entryPoints: 3, component: 2, directive: 2, pipe: 1, service: 1 });
+    expect(result.report.counts).toMatchObject({ entryPoints: 3, component: 6, directive: 2, pipe: 1, service: 1 });
   });
 });

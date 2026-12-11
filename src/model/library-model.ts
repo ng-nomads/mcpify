@@ -13,6 +13,15 @@ export type SourceName = 'package' | 'shipped' | 'neo-docs' | 'compodoc' | 'stor
 /** The kinds that are Angular declarations or injectables. */
 export const ANGULAR_KINDS = ['component', 'directive', 'pipe', 'service', 'ngmodule'] as const;
 
+/**
+ * The selector that Angular gives a component without a selector. It is an
+ * internal placeholder, so mcpify drops it: the item has no selector.
+ */
+export const PLACEHOLDER_SELECTOR = 'ng-component';
+
+/** The text for a component or directive without a selector. */
+export const NO_SELECTOR_TEXT = 'no selector (base class or used by routing/dialogs only)';
+
 /** The kind of a public export. */
 export type ItemKind =
   | (typeof ANGULAR_KINDS)[number]
@@ -94,6 +103,10 @@ export interface ApiItem {
   methods: MethodMember[];
   /** For an NgModule: the names that it exports. */
   exports?: string[];
+  /** The name of the class that this class extends. */
+  extends?: string;
+  /** True for an `abstract` class. */
+  abstract?: boolean;
   /** For a function, constant or type: the declaration text. */
   signature?: string;
   /** The sources that gave data for this item. */

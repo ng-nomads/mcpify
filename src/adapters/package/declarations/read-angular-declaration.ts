@@ -6,7 +6,7 @@
  */
 import ts from 'typescript';
 import { readPropertyName } from '../../../shared/ast/parse-source.js';
-import type { ItemKind } from '../../../model/library-model.js';
+import { PLACEHOLDER_SELECTOR, type ItemKind } from '../../../model/library-model.js';
 
 /** One input in the declaration: class property to public name. */
 export interface DeclaredInput {
@@ -57,7 +57,7 @@ export function readAngularDeclaration(classNode: ts.ClassDeclaration): AngularD
 function toDeclaration(kind: AngularDeclaration['kind'], args: ts.TypeNode[]): AngularDeclaration {
   const declaration: AngularDeclaration = { kind, inputs: [], outputs: [], contentSelectors: [] };
   if (kind === 'component' || kind === 'directive') {
-    declaration.selector = readStringType(args[1]);
+    declaration.selector = readSelector(args[1]);
     declaration.exportAs = readExportAs(args[2]);
     declaration.inputs = readInputMap(args[3]);
     declaration.outputs = readOutputMap(args[4]);
@@ -70,6 +70,12 @@ function toDeclaration(kind: AngularDeclaration['kind'], args: ts.TypeNode[]): A
     declaration.exports = readTypeofTuple(args[3]);
   }
   return declaration;
+}
+
+/** Reads the selector. Angular's placeholder `ng-component` means "no selector". */
+function readSelector(node: ts.TypeNode | undefined): string | undefined {
+  const selector = readStringType(node)?.trim();
+  return selector && selector !== PLACEHOLDER_SELECTOR ? selector : undefined;
 }
 
 function readInputMap(node: ts.TypeNode | undefined): DeclaredInput[] {

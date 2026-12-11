@@ -73,6 +73,18 @@ describe('mcpify over stdio', () => {
     expect(text).not.toContain('globalThis');
   });
 
+  it('shows "no selector" for a component with the ng-component placeholder', async () => {
+    const component = await callText('get_component', { name: 'FieldBaseComponent' });
+    expect(component.text).toContain('Selector: no selector (base class or used by routing/dialogs only)');
+    expect(component.text).toContain('Abstract class');
+    expect(component.text).not.toContain('ng-component');
+    const list = await callText('list_components');
+    expect(list.text).toContain("- ConfirmDialogComponent (component) (no selector) from '@acme/ui'");
+    const usage = await callText('get_usage', { name: 'FieldBaseComponent' });
+    expect(usage.text).not.toContain('<ng-component');
+    expect(usage.text).toContain('extends FieldBaseComponent');
+  });
+
   it('search_components', async () => {
     const { text } = await callText('search_components', { query: 'tooltip text' });
     expect(text.split('\n')[2]).toContain('TooltipDirective');

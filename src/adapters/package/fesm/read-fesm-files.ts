@@ -4,7 +4,7 @@
  */
 import { readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import type { EntryPoint } from '../../../model/library-model.js';
+import { PLACEHOLDER_SELECTOR, type EntryPoint } from '../../../model/library-model.js';
 import type { PartialItem } from '../../../model/source-result.js';
 import { parseSource } from '../../../shared/ast/parse-source.js';
 import { isPlainRecord } from '../../../shared/ast/evaluate-literal.js';
@@ -36,7 +36,8 @@ export function applyFesmFacts(partialItem: PartialItem, facts: ClassFacts | und
   }
   const declaration = facts.declaration;
   if (!declaration) return;
-  if (!partialItem.selector && typeof declaration['selector'] === 'string') partialItem.selector = declaration['selector'];
+  const selector = declaration['selector'];
+  if (!partialItem.selector && typeof selector === 'string' && selector !== PLACEHOLDER_SELECTOR) partialItem.selector = selector;
   if (!partialItem.pipeName && typeof declaration['name'] === 'string') partialItem.pipeName = declaration['name'];
   if (partialItem.standalone === undefined && typeof declaration['isStandalone'] === 'boolean') {
     partialItem.standalone = declaration['isStandalone'];

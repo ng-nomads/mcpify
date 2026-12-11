@@ -2,7 +2,7 @@
  * Maps one entry of a Compodoc `documentation.json` (component, directive,
  * pipe, injectable or module) to a partial item.
  */
-import type { MethodMember } from '../../model/library-model.js';
+import { PLACEHOLDER_SELECTOR, type MethodMember } from '../../model/library-model.js';
 import type { PartialExample, PartialInput, PartialItem, PartialOutput } from '../../model/source-result.js';
 import { toPlainText } from '../../shared/text/strip-html.js';
 
@@ -51,7 +51,7 @@ export function mapCompodocEntry(entry: CompodocEntry, kind: NonNullable<Partial
   return {
     name: entry.name,
     kind,
-    selector: entry.selector,
+    selector: readSelector(entry.selector),
     pipeName: entry.ngname,
     exportAs: entry.exportAs ? entry.exportAs.split(',').map((name) => name.trim()) : undefined,
     standalone: entry.standalone,
@@ -80,6 +80,11 @@ export function readCompodocExamples(entry: CompodocEntry): PartialExample[] {
     });
   }
   return examples;
+}
+
+function readSelector(selector: string | undefined): string | undefined {
+  const trimmed = selector?.trim();
+  return trimmed && trimmed !== PLACEHOLDER_SELECTOR ? trimmed : undefined;
 }
 
 function readDescription(entry: { rawdescription?: string; description?: string }): string | undefined {

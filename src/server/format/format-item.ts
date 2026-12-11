@@ -1,7 +1,7 @@
 /**
  * Writes the API of one item as compact markdown text for an assistant.
  */
-import { COMPUTED_DEFAULT, COMPUTED_DEFAULT_NOTE, type ApiItem, type InputMember, type LibraryModel, type OutputMember } from '../../model/library-model.js';
+import { COMPUTED_DEFAULT, COMPUTED_DEFAULT_NOTE, NO_SELECTOR_TEXT, type ApiItem, type InputMember, type LibraryModel, type OutputMember } from '../../model/library-model.js';
 import { summarize } from '../../shared/text/clean-text.js';
 import { findOwnerModule } from '../../usage/write-usage.js';
 
@@ -34,7 +34,7 @@ export function formatItem(model: LibraryModel, apiItem: ApiItem, detail: Detail
 
 /** Writes one line for a list of items. */
 export function formatItemLine(apiItem: ApiItem): string {
-  const selectorText = apiItem.selector ? ` \`${apiItem.selector}\`` : apiItem.pipeName ? ` \`| ${apiItem.pipeName}\`` : '';
+  const selectorText = apiItem.selector ? ` \`${apiItem.selector}\`` : apiItem.pipeName ? ` \`| ${apiItem.pipeName}\`` : hasNoSelector(apiItem) ? ' (no selector)' : '';
   const summary = summarize(apiItem.description, 120);
   return `- ${apiItem.name} (${apiItem.kind})${selectorText} from '${apiItem.importPath ?? ''}'${summary ? `: ${summary}` : ''}${apiItem.deprecated ? ' [deprecated]' : ''}`;
 }
@@ -45,14 +45,21 @@ function writeHeader(model: LibraryModel, apiItem: ApiItem): string[] {
   const owner = findOwnerModule(model, apiItem);
   if (owner && apiItem.kind !== 'ngmodule') lines.push(`Not standalone: import ${owner.name} from '${owner.importPath ?? importPath}'.`);
   const facts = [
-    apiItem.selector ? `Selector: \`${apiItem.selector}\`` : '',
+    apiItem.selector ? `Selector: \`${apiItem.selector}\`` : hasNoSelector(apiItem) ? `Selector: ${NO_SELECTOR_TEXT}` : '',
     apiItem.pipeName ? `Pipe name: \`${apiItem.pipeName}\`` : '',
     apiItem.exportAs?.length ? `exportAs: ${apiItem.exportAs.join(', ')}` : '',
     apiItem.standalone !== undefined ? `Standalone: ${apiItem.standalone ? 'yes' : 'no'}` : '',
+    apiItem.abstract ? 'Abstract class' : '',
+    apiItem.extends ? `Extends: ${apiItem.extends}` : '',
   ].filter(Boolean);
   if (facts.length > 0) lines.push(facts.join(' · '));
   if (apiItem.deprecated) lines.push(`Deprecated: ${apiItem.deprecated}`);
   return lines;
+}
+
+/** A component or directive without a selector (a base class, or a dialog or route component). */
+function hasNoSelector(apiItem: ApiItem): boolean {
+  return (apiItem.kind === 'component' || apiItem.kind === 'directive') && !apiItem.selector;
 }
 
 function writeInput(input: InputMember, detail: Detail): string {
