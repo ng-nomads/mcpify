@@ -11,6 +11,7 @@ import { collectLibrary } from '../collect/collect-library.js';
 import { readPackageFolder } from '../collect/locate-package.js';
 import { resolveInside } from '../shared/files/read-text-file.js';
 import { formatReport } from './run-inspect.js';
+import { assignDocsFolders } from './assign-docs-folders.js';
 import type { CliOptions } from './read-cli-options.js';
 
 /** Writes the data file. Returns the text to print. */
@@ -18,7 +19,9 @@ export function runBuild(options: CliOptions): string {
   const repoRoot = realpathSync(resolve(options.root));
   const distDir = options.dist ? resolve(repoRoot, options.dist) : findLibraryProject(repoRoot, options.project).distDir;
   const location = readPackageFolder(distDir);
-  const docsDirs = options.docs.length > 0 ? options.docs.map((folder) => resolve(repoRoot, folder)) : [repoRoot];
+  const libraryName = location.packageJson.name ?? distDir;
+  const assigned = assignDocsFolders(options.docs, [libraryName]).get(libraryName) ?? [];
+  const docsDirs = assigned.length > 0 ? assigned.map((folder) => resolve(repoRoot, folder)) : [repoRoot];
   const model = collectLibrary({ packageFolder: location.packageDir, docsDirs, readShipped: false });
   const outFile = options.out ? resolve(repoRoot, options.out) : resolveInside(location.packageDir, readDataFilePath(location.packageJson));
   if (!outFile) throw new Error('The "mcpify.data" path in package.json is outside the package.');

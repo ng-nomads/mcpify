@@ -2,6 +2,7 @@
   "name": "consumer-app",
   "private": true,
   "dependencies": {
-    "@acme/ui": "1.2.0"
+    "@acme/ui": "1.2.0",
+    "@acme/charts": "0.4.0"
   }
 }

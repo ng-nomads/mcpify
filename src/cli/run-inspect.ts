@@ -4,14 +4,13 @@
 import { collectLibrary } from '../collect/collect-library.js';
 import type { LibraryModel } from '../model/library-model.js';
 import type { CliOptions } from './read-cli-options.js';
+import { readLibraryTargets } from './read-library-targets.js';
 
 /** Prints the report of each library. Returns the text. */
 export function runInspect(options: CliOptions): string {
-  if (options.packages.length === 0 && !options.dist) throw new Error('inspect needs --package <name> or --dist <dir>.');
-  const models: LibraryModel[] = options.packages.map((packageName) =>
-    collectLibrary({ packageName, root: options.root, docsDirs: options.docs }),
+  const models: LibraryModel[] = readLibraryTargets(options).map((target) =>
+    collectLibrary({ packageName: target.packageName, packageFolder: target.packageFolder, root: options.root, docsDirs: target.docsDirs }),
   );
-  if (options.dist) models.push(collectLibrary({ packageFolder: options.dist, docsDirs: options.docs }));
   if (options.isJson) return JSON.stringify(models.length === 1 ? models[0] : models, null, 2);
   return models.map(formatReport).join('\n\n');
 }

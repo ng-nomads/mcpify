@@ -85,21 +85,22 @@ export function readMcpifyVersion(): string {
 export const HELP_TEXT = `mcpify: an MCP server for any Angular library.
 
 Usage:
-  mcpify [--package <name>]... [--root <dir>] [--docs <dir>]... [--include-internal]
+  mcpify [--package <name>]... [--root <dir>] [--docs <package>=<dir>]... [--include-internal]
       Serve the libraries over stdio (MCP). Default command.
-  mcpify inspect (--package <name> | --dist <dir>) [--docs <dir>]... [--json]
+  mcpify inspect (--package <name> | --dist <dir>)... [--docs <package>=<dir>]... [--json]
       Print what each source found.
   mcpify build [--dist <dir>] [--docs <dir>]... [--out <file>]
       Write the data file (mcp/library.json) into a built library package.
   mcpify init [--project <dir>] [--dry-run]
       Set up a library repo so its package ships the data file.
-  mcpify config --package <name> [--editor claude|cursor|vscode]
+  mcpify config --package <name> [--docs <package>=<dir>]... [--editor claude|cursor|vscode]
       Print the editor config for the MCP server.
 
 Options:
   -p, --package <name>  Installed package to read. Repeat for more than one.
   --root <dir>          Folder to search node_modules from (default: current folder).
-  --docs <dir>          Folder with Storybook, Compodoc, neo-docs data, stories or MDX. Repeatable.
+  --docs <package>=<dir>  Folder with Storybook, Compodoc, neo-docs data, stories or MDX for one
+                        library. Repeatable. The short form --docs <dir> works with one library only.
   --dist <dir>          A built package folder (with package.json) instead of --package.
   --include-internal    serve: also list items of private and testing entry points.
   --json                inspect: print the full model as JSON.
