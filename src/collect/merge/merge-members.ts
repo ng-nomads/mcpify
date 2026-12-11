@@ -52,6 +52,7 @@ function mergeMembers<T extends AnyMember>(lists: Array<SourcedMembers<T>>): Arr
       const picked = pickField(matches.map((match) => ({ source: match.source, value: (match.member as Record<string, unknown>)[field] })), order);
       if (picked) merged[field] = picked.value;
     }
+    if (merged['required'] === true) delete merged['defaultValue'];
     merged['sources'] = sortSources(matches.map((match) => match.source));
     return merged as unknown as T & { sources: SourceName[] };
   });

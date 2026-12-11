@@ -1,6 +1,7 @@
 /**
  * Turns Storybook `argTypes` and `args` into inputs and outputs.
  * An argType with `action` or with the table category `outputs`/`events` is an output.
+ * Only `table.defaultValue` is a default: an arg value is a story value, not a default.
  */
 import type { PartialInput, PartialOutput } from '../../../model/source-result.js';
 import { isCodeMarker, isPlainRecord, isReferenceMarker } from '../../../shared/ast/evaluate-literal.js';
@@ -32,12 +33,12 @@ export function mapArgTypes(argTypes: Record<string, unknown>, args: Record<stri
       name,
       description,
       type: readArgType(argType, table),
-      defaultValue: readDefault(table) ?? toSourceText(args[name]),
+      defaultValue: readDefault(table),
     });
   }
   for (const [name, value] of Object.entries(args)) {
     if (name in argTypes || isCodeMarker(value)) continue;
-    members.inputs.push({ name, defaultValue: toSourceText(value) });
+    members.inputs.push({ name });
   }
   return members;
 }

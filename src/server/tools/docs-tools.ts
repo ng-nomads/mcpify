@@ -56,7 +56,7 @@ function registerSearchDocsTool(server: McpServer, store: LibraryStore): void {
         const hits = searchRecords(records, query, limit ?? 10);
         if (hits.length === 0) return toToolResult(models, `No match for "${query}".`);
         const tools = { page: 'get_docs page', item: 'get_component name', example: 'get_examples name' };
-        const lines = hits.map((hit) => `- [${hit.record.type}] ${hit.record.title} (${tools[hit.record.type]}: "${hit.record.id}")\n  ${hit.snippet}`);
+        const lines = hits.map((hit) => `- [${hit.record.type}] ${hit.record.title} (${tools[hit.record.type]}: "${hit.record.id}")${hit.snippet ? `\n  ${hit.snippet}` : ''}`);
         return toToolResult(models, wrapLibraryText(lines.join('\n')));
       }),
   );

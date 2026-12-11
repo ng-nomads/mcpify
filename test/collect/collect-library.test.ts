@@ -22,6 +22,7 @@ describe('collectLibrary', () => {
     expect(button.fieldSources).toMatchObject({ selector: 'package', description: 'package' });
     const ariaLabel = button.inputs.find((input) => input.name === 'aria-label')!;
     expect(ariaLabel).toMatchObject({ required: true, sources: ['package', 'compodoc', 'storybook'] });
+    expect(ariaLabel.defaultValue).toBeUndefined();
     const card = byName('CardComponent');
     expect(card.fieldSources['description']).toBe('neo-docs');
     expect(card.inputs[1]).toMatchObject({ name: 'elevation', type: 'number', defaultValue: '1', description: 'The shadow depth.' });

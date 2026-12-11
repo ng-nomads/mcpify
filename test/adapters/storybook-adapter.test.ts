@@ -70,7 +70,7 @@ describe('CSF and MDX parts', () => {
       { hidden: { table: { disable: true } }, changed: { table: { category: 'Outputs' } }, size: { type: { name: 'number' } } },
       { size: 2 },
     );
-    expect(members.inputs).toEqual([{ name: 'size', type: 'number', description: undefined, defaultValue: '2' }]);
+    expect(members.inputs).toEqual([{ name: 'size', type: 'number', description: undefined, defaultValue: undefined }]);
     expect(members.outputs).toEqual([{ name: 'changed', description: undefined }]);
   });
 
