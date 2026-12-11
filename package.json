@@ -1,0 +1,64 @@
+{
+  "name": "@ng-nomads/mcpify",
+  "version": "0.1.0",
+  "description": "Give any Angular library an MCP server. AI coding assistants look up its components, API and usage from the installed package, Storybook, Compodoc or neo-docs data.",
+  "keywords": [
+    "angular",
+    "mcp",
+    "model-context-protocol",
+    "ai",
+    "claude",
+    "cursor",
+    "copilot",
+    "storybook",
+    "compodoc",
+    "documentation",
+    "component-library"
+  ],
+  "homepage": "https://mcpify.ngnomads.dev/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ng-nomads/mcpify.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ng-nomads/mcpify/issues"
+  },
+  "license": "MIT",
+  "author": "ng-nomads",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "mcpify": "./dist/cli/main.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "README.md",
+    "LICENSE",
+    "docs/DESIGN.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "prepublishOnly": "npm run check && npm run build && npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "typescript": "~6.0.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "vitest": "^4.1.12"
+  }
+}
