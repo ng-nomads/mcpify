@@ -34,9 +34,9 @@ export function formatItem(model: LibraryModel, apiItem: ApiItem, detail: Detail
 
 /** Writes one line for a list of items. */
 export function formatItemLine(apiItem: ApiItem): string {
-  const handle = apiItem.selector ? ` \`${apiItem.selector}\`` : apiItem.pipeName ? ` \`| ${apiItem.pipeName}\`` : '';
+  const selectorText = apiItem.selector ? ` \`${apiItem.selector}\`` : apiItem.pipeName ? ` \`| ${apiItem.pipeName}\`` : '';
   const summary = summarize(apiItem.description, 120);
-  return `- ${apiItem.name} (${apiItem.kind})${handle} from '${apiItem.importPath ?? ''}'${summary ? `: ${summary}` : ''}${apiItem.deprecated ? ' [deprecated]' : ''}`;
+  return `- ${apiItem.name} (${apiItem.kind})${selectorText} from '${apiItem.importPath ?? ''}'${summary ? `: ${summary}` : ''}${apiItem.deprecated ? ' [deprecated]' : ''}`;
 }
 
 function writeHeader(model: LibraryModel, apiItem: ApiItem): string[] {

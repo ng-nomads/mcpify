@@ -53,9 +53,9 @@ describe('author mode', () => {
     const dataText = readFileSync(join(distDir, 'mcp', 'library.json'), 'utf8');
     expect(dataText).not.toContain(workFolder);
     expect(dataText).not.toContain(realpathSync(workFolder));
-    const data = JSON.parse(dataText);
-    expect(data).toMatchObject({ generator: 'mcpify', schemaVersion: 1, name: '@acme/ui' });
-    expect(data.entryPoints[0]).toEqual({ importPath: '@acme/ui', typesFile: 'types/acme-ui.d.ts', moduleFile: 'fesm2022/acme-ui.mjs' });
+    const dataModel = JSON.parse(dataText);
+    expect(dataModel).toMatchObject({ generator: 'mcpify', schemaVersion: 1, name: '@acme/ui' });
+    expect(dataModel.entryPoints[0]).toEqual({ importPath: '@acme/ui', typesFile: 'types/acme-ui.d.ts', moduleFile: 'fesm2022/acme-ui.mjs' });
   });
 
   it('a consumer gets the shipped docs without any docs folder', () => {

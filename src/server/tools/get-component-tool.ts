@@ -12,6 +12,11 @@ import { READ_ONLY_ANNOTATIONS, REFERENCE_NOTE, itemNameField, libraryField } fr
 
 /** Registers `get_component` and `get_usage`. */
 export function registerComponentTools(server: McpServer, store: LibraryStore): void {
+  registerGetComponentTool(server, store);
+  registerGetUsageTool(server, store);
+}
+
+function registerGetComponentTool(server: McpServer, store: LibraryStore): void {
   server.registerTool(
     'get_component',
     {
@@ -31,6 +36,9 @@ export function registerComponentTools(server: McpServer, store: LibraryStore): 
         return toToolResult([found.model], formatItem(found.model, found.apiItem, detail ?? 'short'), 'Use detail "short".');
       }),
   );
+}
+
+function registerGetUsageTool(server: McpServer, store: LibraryStore): void {
   server.registerTool(
     'get_usage',
     {

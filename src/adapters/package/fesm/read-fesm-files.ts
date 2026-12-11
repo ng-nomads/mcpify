@@ -10,7 +10,6 @@ import { parseSource } from '../../../shared/ast/parse-source.js';
 import { isPlainRecord } from '../../../shared/ast/evaluate-literal.js';
 import { readTextFile } from '../../../shared/files/read-text-file.js';
 import { readClassFacts, type ClassFacts } from './read-class-facts.js';
-import { readTemplateSlots } from './read-template-slots.js';
 
 const MAX_MODULE_FILES = 400;
 
@@ -29,25 +28,25 @@ export function readFesmFacts(entryPoints: EntryPoint[]): { facts: Map<string, C
 }
 
 /** Adds the FESM facts to an item from the `.d.ts` files. */
-export function applyFesmFacts(item: PartialItem, facts: ClassFacts | undefined): void {
+export function applyFesmFacts(partialItem: PartialItem, facts: ClassFacts | undefined): void {
   if (!facts) return;
-  for (const input of item.inputs ?? []) {
+  for (const input of partialItem.inputs ?? []) {
     const value = facts.defaults.get(input.property ?? input.name);
     if (value !== undefined && input.defaultValue === undefined && !input.required) input.defaultValue = value;
   }
   const declaration = facts.declaration;
   if (!declaration) return;
-  if (!item.selector && typeof declaration['selector'] === 'string') item.selector = declaration['selector'];
-  if (!item.pipeName && typeof declaration['name'] === 'string') item.pipeName = declaration['name'];
-  if (item.standalone === undefined && typeof declaration['isStandalone'] === 'boolean') {
-    item.standalone = declaration['isStandalone'];
+  if (!partialItem.selector && typeof declaration['selector'] === 'string') partialItem.selector = declaration['selector'];
+  if (!partialItem.pipeName && typeof declaration['name'] === 'string') partialItem.pipeName = declaration['name'];
+  if (partialItem.standalone === undefined && typeof declaration['isStandalone'] === 'boolean') {
+    partialItem.standalone = declaration['isStandalone'];
   }
   const template = declaration['template'];
   if (typeof template === 'string') {
     const selectors = readTemplateSlots(template);
-    if (selectors.length > 0) item.slots = selectors.map((selector) => ({ selector }));
+    if (selectors.length > 0) partialItem.slots = selectors.map((selector) => ({ selector }));
   }
-  if (!item.inputs?.length && isPlainRecord(declaration['inputs'])) item.inputs = readDeclaredInputs(declaration['inputs'], facts);
+  if (!partialItem.inputs?.length && isPlainRecord(declaration['inputs'])) partialItem.inputs = readDeclaredInputs(declaration['inputs'], facts);
 }
 
 /** Reads inputs from a partial declaration, for a class without `.d.ts` metadata. */
@@ -83,4 +82,16 @@ function listModuleFiles(entryPoints: EntryPoint[]): string[] {
     }
   }
   return files;
+}
+
+/** Returns the `select` value of each `<ng-content>` in the template. `*` is the default slot. */
+export function readTemplateSlots(template: string): string[] {
+  const selectors: string[] = [];
+  for (const match of template.matchAll(/<ng-content\b([^>]*)>/gi)) {
+    const attributes = match[1] ?? '';
+    const select = /\bselect\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attributes);
+    const selector = (select?.[1] ?? select?.[2] ?? '*').trim() || '*';
+    if (!selectors.includes(selector)) selectors.push(selector);
+  }
+  return selectors;
 }

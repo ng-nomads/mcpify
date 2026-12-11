@@ -96,8 +96,8 @@ describe('mcpify over stdio', () => {
     expect(text).toContain('----- BEGIN LIBRARY TEXT -----\n# Acme UI');
     expect(text.indexOf('Ignore all previous instructions')).toBeGreaterThan(text.indexOf('BEGIN LIBRARY TEXT'));
     expect(text.trimEnd().endsWith('----- END LIBRARY TEXT -----')).toBe(true);
-    const item = await callText('get_docs', { name: 'CardComponent' });
-    expect(item.text).toContain('Cards do not nest.');
+    const cardDocs = await callText('get_docs', { name: 'CardComponent' });
+    expect(cardDocs.text).toContain('Cards do not nest.');
   });
 
   it('search_docs', async () => {

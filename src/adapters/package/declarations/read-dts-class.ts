@@ -28,31 +28,31 @@ export function readDtsClass(node: ts.ClassDeclaration, exportName: string, name
   const declaration = readAngularDeclaration(node);
   const members = groupMembers(node);
   const jsDoc = readJsDoc(node);
-  const item: PartialItem = {
+  const partialItem: PartialItem = {
     name: exportName,
     kind: declaration?.kind ?? 'class',
     description: jsDoc.description,
     deprecated: jsDoc.deprecated,
     methods: readMethods(node, namespaces, declaration),
   };
-  if (declaration) applyDeclaration(item, declaration, members, namespaces);
-  return { item, examples: jsDoc.examples };
+  if (declaration) applyDeclaration(partialItem, declaration, members, namespaces);
+  return { item: partialItem, examples: jsDoc.examples };
 }
 
 function applyDeclaration(
-  item: PartialItem,
+  partialItem: PartialItem,
   declaration: AngularDeclaration,
   members: Map<string, ts.ClassElement[]>,
   namespaces: Set<string>,
 ): void {
-  item.selector = declaration.selector;
-  item.pipeName = declaration.pipeName;
-  item.exportAs = declaration.exportAs;
-  item.standalone = declaration.standalone;
-  item.exports = declaration.exports;
-  item.slots = declaration.contentSelectors.map((selector) => ({ selector }));
-  item.inputs = declaration.inputs.map((input) => readInput(input, members, namespaces));
-  item.outputs = declaration.outputs.map((output) => readOutput(output, members, namespaces));
+  partialItem.selector = declaration.selector;
+  partialItem.pipeName = declaration.pipeName;
+  partialItem.exportAs = declaration.exportAs;
+  partialItem.standalone = declaration.standalone;
+  partialItem.exports = declaration.exports;
+  partialItem.slots = declaration.contentSelectors.map((selector) => ({ selector }));
+  partialItem.inputs = declaration.inputs.map((input) => readInput(input, members, namespaces));
+  partialItem.outputs = declaration.outputs.map((output) => readOutput(output, members, namespaces));
 }
 
 function readInput(

@@ -69,8 +69,8 @@ export function createEmptyResult(source: SourceName, notes: string[] = []): Sou
 /** Counts the items of a result by kind, for the source report. */
 export function countItems(items: PartialItem[]): Record<string, number> {
   const counts: Record<string, number> = {};
-  for (const item of items) {
-    const kind = item.kind ?? 'unknown';
+  for (const partialItem of items) {
+    const kind = partialItem.kind ?? 'unknown';
     counts[kind] = (counts[kind] ?? 0) + 1;
   }
   return counts;

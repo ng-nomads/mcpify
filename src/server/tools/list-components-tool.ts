@@ -14,6 +14,11 @@ const KIND_VALUES = ['angular', 'all', 'component', 'directive', 'pipe', 'servic
 
 /** Registers `list_components` and `search_components`. */
 export function registerListTools(server: McpServer, store: LibraryStore): void {
+  registerListComponentsTool(server, store);
+  registerSearchComponentsTool(server, store);
+}
+
+function registerListComponentsTool(server: McpServer, store: LibraryStore): void {
   server.registerTool(
     'list_components',
     {
@@ -39,6 +44,9 @@ export function registerListTools(server: McpServer, store: LibraryStore): void 
         return toToolResult(models, sections.join('\n\n'), 'Use kind, entryPoint or a smaller limit.');
       }),
   );
+}
+
+function registerSearchComponentsTool(server: McpServer, store: LibraryStore): void {
   server.registerTool(
     'search_components',
     {

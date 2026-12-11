@@ -36,7 +36,7 @@ export const packageAdapter: SourceAdapter = {
     } else {
       const api = readDtsExports(packageDir, entryPoints);
       const fesm = readFesmFacts(entryPoints);
-      for (const item of api.items) applyFesmFacts(item, fesm.facts.get(item.name));
+      for (const partialItem of api.items) applyFesmFacts(partialItem, fesm.facts.get(partialItem.name));
       result.items = api.items;
       result.examples = api.examples;
       result.report.notes.push(...api.notes);

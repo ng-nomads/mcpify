@@ -12,6 +12,11 @@ import { READ_ONLY_ANNOTATIONS, REFERENCE_NOTE, libraryField, limitField } from 
 
 /** Registers `get_docs` and `search_docs`. */
 export function registerDocsTools(server: McpServer, store: LibraryStore): void {
+  registerGetDocsTool(server, store);
+  registerSearchDocsTool(server, store);
+}
+
+function registerGetDocsTool(server: McpServer, store: LibraryStore): void {
   server.registerTool(
     'get_docs',
     {
@@ -33,6 +38,9 @@ export function registerDocsTools(server: McpServer, store: LibraryStore): void 
         return toToolResult(models, lines.length > 0 ? lines.join('\n') : 'No docs pages found.');
       }),
   );
+}
+
+function registerSearchDocsTool(server: McpServer, store: LibraryStore): void {
   server.registerTool(
     'search_docs',
     {
