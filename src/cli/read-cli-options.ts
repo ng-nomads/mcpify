@@ -1,0 +1,101 @@
+/**
+ * Reads the command line. The first word is the command; no command means `serve`.
+ */
+import { readFileSync } from 'node:fs';
+import { parseArgs } from 'node:util';
+
+/** The commands of the CLI. */
+export const COMMANDS = ['serve', 'init', 'build', 'inspect', 'config', 'help', 'version'] as const;
+export type CommandName = (typeof COMMANDS)[number];
+
+/** The parsed command line. */
+export interface CliOptions {
+  command: CommandName;
+  packages: string[];
+  root: string;
+  docs: string[];
+  dist?: string;
+  out?: string;
+  project?: string;
+  editor: 'claude' | 'cursor' | 'vscode' | 'all';
+  isJson: boolean;
+  isDryRun: boolean;
+}
+
+/** Parses the arguments (without `node` and the script path). */
+export function readCliOptions(args: string[]): CliOptions {
+  const { values, positionals } = parseArgs({
+    args,
+    allowPositionals: true,
+    strict: true,
+    options: {
+      package: { type: 'string', short: 'p', multiple: true },
+      root: { type: 'string' },
+      docs: { type: 'string', multiple: true },
+      dist: { type: 'string' },
+      out: { type: 'string' },
+      project: { type: 'string' },
+      editor: { type: 'string' },
+      json: { type: 'boolean' },
+      'dry-run': { type: 'boolean' },
+      help: { type: 'boolean', short: 'h' },
+      version: { type: 'boolean', short: 'v' },
+    },
+  });
+  const first = positionals[0] ?? 'serve';
+  if (!(COMMANDS as readonly string[]).includes(first)) throw new Error(`Unknown command "${first}". Run "mcpify help".`);
+  if (positionals.length > 1) throw new Error(`Unexpected argument "${positionals[1]}".`);
+  const editor = values.editor ?? 'all';
+  if (!['claude', 'cursor', 'vscode', 'all'].includes(editor)) throw new Error(`Unknown editor "${editor}". Use claude, cursor or vscode.`);
+  let command = first as CommandName;
+  if (values.help) command = 'help';
+  if (values.version) command = 'version';
+  return {
+    command,
+    packages: values.package ?? [],
+    root: values.root ?? process.cwd(),
+    docs: values.docs ?? [],
+    dist: values.dist,
+    out: values.out,
+    project: values.project,
+    editor: editor as CliOptions['editor'],
+    isJson: values.json ?? false,
+    isDryRun: values['dry-run'] ?? false,
+  };
+}
+
+/** Returns the version of mcpify from its own package.json. */
+export function readMcpifyVersion(): string {
+  try {
+    const text = readFileSync(new URL('../../package.json', import.meta.url), 'utf8');
+    return (JSON.parse(text) as { version?: string }).version ?? '0.0.0';
+  } catch {
+    return '0.0.0';
+  }
+}
+
+/** The help text. */
+export const HELP_TEXT = `mcpify: an MCP server for any Angular library.
+
+Usage:
+  mcpify [--package <name>]... [--root <dir>] [--docs <dir>]...
+      Serve the libraries over stdio (MCP). Default command.
+  mcpify inspect (--package <name> | --dist <dir>) [--docs <dir>]... [--json]
+      Print what each source found.
+  mcpify build [--dist <dir>] [--docs <dir>]... [--out <file>]
+      Write the data file (mcp/library.json) into a built library package.
+  mcpify init [--project <dir>] [--dry-run]
+      Set up a library repo so its package ships the data file.
+  mcpify config --package <name> [--editor claude|cursor|vscode]
+      Print the editor config for the MCP server.
+
+Options:
+  -p, --package <name>  Installed package to read. Repeat for more than one.
+  --root <dir>          Folder to search node_modules from (default: current folder).
+  --docs <dir>          Folder with Storybook, Compodoc, neo-docs data, stories or MDX. Repeatable.
+  --dist <dir>          A built package folder (with package.json) instead of --package.
+  --json                inspect: print the full model as JSON.
+  -h, --help            Show this help.
+  -v, --version         Show the version.
+
+mcpify reads files only. It never runs library code and makes no network calls.`;
