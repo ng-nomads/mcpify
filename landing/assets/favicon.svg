@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 512 512">
+  <!-- Favicon: the mcpify M mark with a heavier line, so it reads at 16 px. -->
+  <style>.t{fill:#0062C4}@media (prefers-color-scheme:dark){.t{fill:#4D9BEA}}</style>
+  <rect class="t" width="512" height="512" rx="112"/>
+  <path d="M128 360V152L256 300L384 152V360" fill="none" stroke="#FFFFFF" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
