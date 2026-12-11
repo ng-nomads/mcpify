@@ -1,0 +1,95 @@
+{
+  "pipes": [
+    {
+      "name": "TruncatePipe",
+      "id": "pipe-TruncatePipe-1",
+      "file": "projects/ui/src/lib/truncate.pipe.ts",
+      "type": "pipe",
+      "deprecated": false,
+      "deprecationMessage": "",
+      "description": "<p>Cuts a text to a length and adds an ellipsis.</p>\n",
+      "rawdescription": "\nCuts a text to a length and adds an ellipsis.\n",
+      "ngname": "acmeTruncate",
+      "standalone": true
+    }
+  ],
+  "injectables": [
+    {
+      "name": "NotifyService",
+      "id": "injectable-NotifyService-1",
+      "file": "projects/ui/src/lib/notify.service.ts",
+      "type": "injectable",
+      "rawdescription": "\nShows short messages at the bottom of the screen. Messages stay for 3 seconds.\n",
+      "description": "<p>Shows short messages at the bottom of the screen. Messages stay for 3 seconds.</p>\n",
+      "methodsClass": [
+        {
+          "name": "show",
+          "args": [{ "name": "text", "type": "string" }, { "name": "duration", "type": "number", "optional": true }],
+          "returnType": "void",
+          "rawdescription": "\nShows a message.\n",
+          "description": "<p>Shows a message.</p>\n"
+        },
+        {
+          "name": "flushQueue",
+          "args": [],
+          "returnType": "void",
+          "modifierKind": [123],
+          "rawdescription": "Private helper."
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "name": "ButtonComponent",
+      "id": "component-ButtonComponent-1",
+      "file": "projects/ui/src/lib/button/button.component.ts",
+      "selector": "acme-button",
+      "standalone": true,
+      "exportAs": "acmeButton",
+      "description": "<p>A button for the main actions of a screen.</p>\n",
+      "rawdescription": "\nA button for the main actions of a screen.\n",
+      "inputsClass": [
+        {
+          "name": "label",
+          "defaultValue": "'Save'",
+          "type": "InputSignal<string>",
+          "rawdescription": "\nThe text on the button.\n",
+          "description": "<p>The text on the button.</p>\n",
+          "required": false
+        },
+        {
+          "name": "ariaLabel",
+          "type": "InputSignal<string>",
+          "rawdescription": "\nThe accessible name. Required when the button shows only an icon. Compodoc text.\n",
+          "required": true
+        }
+      ],
+      "outputsClass": [
+        {
+          "name": "clicked",
+          "type": "OutputEmitterRef<MouseEvent>",
+          "rawdescription": "\nEmits when the user clicks the button.\n"
+        }
+      ],
+      "jsdoctags": [
+        {
+          "tagName": { "text": "example" },
+          "comment": "<p>&lt;acme-button label=&quot;Save&quot; aria-label=&quot;Save the form&quot;&gt;&lt;/acme-button&gt;</p>\n"
+        }
+      ]
+    },
+    {
+      "name": "InternalRippleComponent",
+      "id": "component-InternalRippleComponent-1",
+      "selector": "acme-internal-ripple",
+      "rawdescription": "Not exported.",
+      "inputsClass": [],
+      "outputsClass": []
+    }
+  ],
+  "directives": [],
+  "modules": [],
+  "classes": [],
+  "miscellaneous": {}
+}

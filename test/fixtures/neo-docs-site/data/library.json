@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "0.6.0",
+  "name": "@acme/ui",
+  "version": "1.2.0",
+  "entries": [
+    {
+      "id": "acme-card",
+      "name": "Card",
+      "className": "CardComponent",
+      "exportName": "CardComponent",
+      "kind": "component",
+      "isPublic": true,
+      "importFrom": "@acme/ui",
+      "selector": "acme-card",
+      "doc": "A card groups content about one subject. Put one action at most in the card footer.",
+      "deprecated": false,
+      "inputs": [
+        { "kind": "input", "api": "decorator", "name": "title", "property": "title", "type": "string", "required": false, "doc": "The card title. Use sentence case.", "default": "''" },
+        { "kind": "input", "api": "decorator", "name": "elevation", "property": "elevation", "type": "0 | 1 | 2 | 3", "required": false, "doc": "The shadow depth.", "default": "1" }
+      ],
+      "outputs": [
+        { "kind": "output", "api": "decorator", "name": "closed", "property": "closed", "type": "string", "doc": "Emits the title when the user closes the card." }
+      ],
+      "slots": [
+        { "select": "acme-card-header", "name": "acme-card-header", "doc": "The header row, above the title." },
+        { "select": "*", "name": "*", "doc": "The card body." }
+      ],
+      "docs": [
+        {
+          "file": "card.decisions.md",
+          "kind": "Decision record",
+          "html": "<h1 id=\"card\">Card decisions</h1><p>Cards do not nest. Use a list inside a card instead.</p>"
+        }
+      ]
+    },
+    {
+      "id": "acme-legacy-panel",
+      "className": "LegacyPanelComponent",
+      "kind": "component",
+      "isPublic": false,
+      "selector": "acme-legacy-panel"
+    }
+  ],
+  "pipes": [
+    { "className": "TruncatePipe", "exportName": "TruncatePipe", "isPublic": true, "pipeName": "acmeTruncate" }
+  ],
+  "examples": [
+    {
+      "id": "card-with-header",
+      "title": "Card with a header",
+      "description": "Put the header element first.",
+      "owner": { "kind": "component", "entryId": "acme-card" },
+      "kind": "inline",
+      "html": "<acme-card title=\"Orders\"><acme-card-header>Today</acme-card-header>12 open orders</acme-card>",
+      "code": null
+    }
+  ]
+}

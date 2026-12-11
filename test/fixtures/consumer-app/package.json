@@ -1,0 +1,7 @@
+{
+  "name": "consumer-app",
+  "private": true,
+  "dependencies": {
+    "@acme/ui": "1.2.0"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "v": 5,
+  "entries": {
+    "components-button--docs": {
+      "id": "components-button--docs",
+      "title": "Components/Button",
+      "name": "Docs",
+      "importPath": "./src/button.mdx",
+      "type": "docs",
+      "tags": ["dev", "test", "attached-mdx"],
+      "storiesImports": ["./src/button.stories.ts"]
+    },
+    "components-button--primary": {
+      "type": "story",
+      "id": "components-button--primary",
+      "name": "Primary",
+      "title": "Components/Button",
+      "importPath": "./src/button.stories.ts",
+      "componentPath": "./src/button.component.ts",
+      "tags": ["dev", "test"]
+    },
+    "components-button--outlined": {
+      "type": "story",
+      "id": "components-button--outlined",
+      "name": "Outlined",
+      "title": "Components/Button",
+      "importPath": "./src/button.stories.ts",
+      "tags": ["dev", "test"]
+    },
+    "components-button--with-icon": {
+      "type": "story",
+      "id": "components-button--with-icon",
+      "name": "With icon",
+      "title": "Components/Button",
+      "importPath": "./src/button.stories.ts",
+      "tags": ["dev", "test"]
+    },
+    "directives-tooltip--default": {
+      "type": "story",
+      "id": "directives-tooltip--default",
+      "name": "Default",
+      "title": "Directives/Tooltip",
+      "importPath": "./src/tooltip.stories.ts",
+      "tags": ["dev"]
+    },
+    "components-card--basic": {
+      "type": "story",
+      "id": "components-card--basic",
+      "name": "Basic",
+      "title": "Components/Card",
+      "importPath": "./src/card.stories.ts",
+      "tags": ["dev"]
+    },
+    "introduction--docs": {
+      "id": "introduction--docs",
+      "title": "Introduction",
+      "name": "Docs",
+      "importPath": "./src/introduction.mdx",
+      "type": "docs",
+      "tags": ["dev", "unattached-mdx"]
+    }
+  }
+}

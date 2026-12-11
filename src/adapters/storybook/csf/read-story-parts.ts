@@ -26,7 +26,12 @@ export function readStoryParts(
 ): CsfStory | undefined {
   const expression = unwrapExpression(initializer);
   if (ts.isObjectLiteralExpression(expression)) return readObjectStory(exportName, expression, resolveName);
-  if (isBindCall(expression)) return readBoundStory(sourceFile, exportName, resolveName);
+  if (isBindCall(expression)) {
+    const story = readBoundStory(sourceFile, exportName, resolveName);
+    const target = readBindTarget(expression as ts.CallExpression, resolveName);
+    story.template ??= target ? findTemplateString(target) : undefined;
+    return story;
+  }
   return undefined;
 }
 
@@ -66,6 +71,12 @@ function readSourceCode(story: Record<string, unknown>): string | undefined {
   const source = parameters['docs']['source'];
   if (!isPlainRecord(source)) return undefined;
   return typeof source['code'] === 'string' ? source['code'] : undefined;
+}
+
+/** Returns the function that `Template.bind({})` binds, so its template can be read. */
+function readBindTarget(call: ts.CallExpression, resolveName: NameResolver): ts.Expression | undefined {
+  const access = call.expression as ts.PropertyAccessExpression;
+  return ts.isIdentifier(access.expression) ? resolveName(access.expression.text) : undefined;
 }
 
 function isBindCall(expression: ts.Expression): boolean {

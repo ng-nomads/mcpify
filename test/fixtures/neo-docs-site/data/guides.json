@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "0.6.0",
+  "count": 1,
+  "groups": [{ "path": ["Overview"], "slugs": ["getting-started"] }],
+  "guides": [
+    {
+      "slug": "getting-started",
+      "file": "docs/getting-started.md",
+      "title": "Getting started",
+      "html": "<h2 id=\"g-install\">Install</h2><p>Run <code>npm install @acme/ui</code>, then call <code>provideAcmeUi()</code> in <code>app.config.ts</code>.</p><script>alert(1)</script>"
+    }
+  ]
+}

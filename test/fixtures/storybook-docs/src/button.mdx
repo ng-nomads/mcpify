@@ -1,0 +1,16 @@
+import { Meta, Canvas, Controls } from '@storybook/blocks';
+import * as ButtonStories from './button.stories';
+
+<Meta of={ButtonStories} />
+
+# Button
+
+Buttons start an action. Use a verb as the label, for example "Save".
+
+<Canvas of={ButtonStories.Primary} />
+
+## Accessibility
+
+An icon-only button must have an `aria-label`.
+
+<Controls />

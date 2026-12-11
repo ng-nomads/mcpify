@@ -2,7 +2,7 @@
  * Command `build` (author mode): collects the model from the built package
  * and the docs in the repo, and writes the data file into the package.
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { readDataFilePath } from '../adapters/shipped/read-shipped-source.js';
 import { findLibraryProject } from '../author/find-library-project.js';
@@ -15,7 +15,7 @@ import type { CliOptions } from './read-cli-options.js';
 
 /** Writes the data file. Returns the text to print. */
 export function runBuild(options: CliOptions): string {
-  const repoRoot = resolve(options.root);
+  const repoRoot = realpathSync(resolve(options.root));
   const distDir = options.dist ? resolve(repoRoot, options.dist) : findLibraryProject(repoRoot, options.project).distDir;
   const location = readPackageFolder(distDir);
   const docsDirs = options.docs.length > 0 ? options.docs.map((folder) => resolve(repoRoot, folder)) : [repoRoot];

@@ -4,7 +4,7 @@
  */
 import { SCHEMA_VERSION, type Example, type LibraryModel, type SourceName } from '../../model/library-model.js';
 import type { PartialExample, PartialPage, SourceResult } from '../../model/source-result.js';
-import { writeTemplate } from '../../usage/write-template.js';
+import { readTypeAliases, writeTemplate } from '../../usage/write-template.js';
 import { SHAPE_ORDER, pickField } from './field-priority.js';
 import { matchNameHint } from './match-name-hint.js';
 import { mergeItems } from './merge-items.js';
@@ -40,12 +40,13 @@ export function mergeResults(results: SourceResult[], fallbackName: string): Lib
 }
 
 function mergeExamples(examples: PartialExample[], model: LibraryModel): Example[] {
+  const typeAliases = readTypeAliases(model.items);
   const sorted = [...examples].sort((a, b) => EXAMPLE_ORDER.indexOf(a.source) - EXAMPLE_ORDER.indexOf(b.source));
   const seen = new Set<string>();
   const merged: Example[] = [];
   for (const { itemHint, ...example } of sorted) {
     const itemName = resolveItemName(example.itemName, itemHint, model);
-    const withHtml = addHtmlFromArgs({ ...example, itemName }, model);
+    const withHtml = addHtmlFromArgs({ ...example, itemName }, model, typeAliases);
     const key = `${itemName ?? ''}|${withHtml.html ?? ''}|${withHtml.ts ?? ''}|${withHtml.html || withHtml.ts ? '' : withHtml.id}`;
     if (seen.has(key)) continue;
     seen.add(key);
@@ -76,12 +77,12 @@ function resolveItemName(itemName: string | undefined, hint: string | undefined,
 }
 
 /** A story without a template gets one from its args and the item selector. */
-function addHtmlFromArgs(example: Example, model: LibraryModel): Example {
+function addHtmlFromArgs(example: Example, model: LibraryModel, typeAliases: Map<string, string>): Example {
   if (example.html || example.ts || !example.args || !example.itemName) return example;
   const apiItem = model.items.find((candidate) => candidate.name === example.itemName);
   const inputNames = new Set(apiItem?.inputs.map((input) => input.name));
   const values = Object.fromEntries(Object.entries(example.args).filter(([name, value]) => inputNames.has(name) && isPlainValue(value)));
-  const template = apiItem ? writeTemplate(apiItem, { values, includeSlots: false }) : undefined;
+  const template = apiItem ? writeTemplate(apiItem, { values, includeSlots: false, typeAliases }) : undefined;
   if (!template) return example;
   const note = 'Template made by mcpify from the story args.';
   return { ...example, html: template.html, description: example.description ? `${example.description}\n\n${note}` : note };

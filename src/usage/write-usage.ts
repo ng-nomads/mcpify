@@ -3,7 +3,7 @@
  * component with the `imports` array and a template made from the model.
  */
 import type { ApiItem, LibraryModel } from '../model/library-model.js';
-import { writeTemplate } from './write-template.js';
+import { readTypeAliases, writeTemplate } from './write-template.js';
 
 /** The usage of one item. */
 export interface WrittenUsage {
@@ -25,7 +25,7 @@ export function writeUsage(model: LibraryModel, apiItem: ApiItem, values: Record
   const importName = owner?.name ?? apiItem.name;
   const ownerPath = owner?.importPath ?? importPath;
   if (owner) notes.push(`${apiItem.name} is not standalone. Import ${owner.name}, which exports it.`);
-  const template = writeTemplate(apiItem, { values, outputCount: 2 });
+  const template = writeTemplate(apiItem, { values, outputCount: 2, typeAliases: readTypeAliases(model.items) });
   const optional = apiItem.inputs.filter((input) => !input.required && values[input.name] === undefined).map((input) => input.name);
   if (optional.length > 0) notes.push(`Optional inputs: ${optional.slice(0, 15).join(', ')}${optional.length > 15 ? ', …' : ''}.`);
   const members = [

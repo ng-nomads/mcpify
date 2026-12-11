@@ -14,6 +14,8 @@ export interface TemplateOptions {
   outputCount?: number;
   /** Add an element for each content slot (default true). */
   includeSlots?: boolean;
+  /** Type alias names to their text, so `AcmeButtonVariant` reads as `'filled' | 'text'`. */
+  typeAliases?: Map<string, string>;
 }
 
 /** A template and the class members that it needs. */
@@ -37,7 +39,8 @@ export function writeTemplate(apiItem: ApiItem, options: TemplateOptions = {}): 
   for (const input of apiItem.inputs) {
     const value = values[input.name] ?? (input.property ? values[input.property] : undefined);
     if (value === undefined && !input.required) continue;
-    const binding = writeInputBinding(input, value);
+    const type = input.type ? options.typeAliases?.get(input.type) ?? input.type : undefined;
+    const binding = writeInputBinding({ ...input, type }, value);
     attributes.push(binding.attribute);
     if (binding.field) fields.push(binding.field);
     boundNames.add(input.name);
@@ -56,6 +59,17 @@ export function writeTemplate(apiItem: ApiItem, options: TemplateOptions = {}): 
   const slots = options.includeSlots === false ? [] : apiItem.slots.map((slot) => writeSlotElement(slot.selector, '  '));
   const html = slots.length > 0 ? `<${opening}>\n${slots.join('\n')}\n</${tag}>` : `<${opening}></${tag}>`;
   return { html, fields, handlers: handlers.map(({ name, type }) => ({ name, type })) };
+}
+
+/** Reads the type aliases of a model: `type X = 'a' | 'b';` gives X to `'a' | 'b'`. */
+export function readTypeAliases(items: ApiItem[]): Map<string, string> {
+  const aliases = new Map<string, string>();
+  for (const candidate of items) {
+    if (candidate.kind !== 'type' || !candidate.signature) continue;
+    const match = /^type\s+([\w$]+)\s*=\s*([\s\S]+?);?\s*$/.exec(candidate.signature.trim());
+    if (match && match[1] === candidate.name) aliases.set(match[1], match[2]!.trim());
+  }
+  return aliases;
 }
 
 function toHandlerName(outputName: string): string {
