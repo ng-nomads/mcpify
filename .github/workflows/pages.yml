@@ -1,0 +1,22 @@
+# Publishes the docs site at https://mcpify.ngnomads.dev/ from README.md.
+# The template lives in ng-nomads/ng-nomads.github.io.
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  site:
+    uses: ng-nomads/ng-nomads.github.io/.github/workflows/readme-site.yml@main
+    with:
+      name: mcpify
+      npm: '@ng-nomads/mcpify'
+      github: ng-nomads/mcpify
+      url: 'https://mcpify.ngnomads.dev/'
