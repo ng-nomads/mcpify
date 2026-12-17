@@ -110,6 +110,12 @@ p code, li code, td code { font-size: 0.9em; color: var(--ink); white-space: now
 .top { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 80px; }
 .brand { display: flex; align-items: center; gap: 10px; min-height: 48px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 22px; letter-spacing: -0.01em; }
 .brand:hover { color: var(--ink); }
+/* "by Ngnomads": a subset of Dancing Script (SIL OFL 1.1) with the letters of the byline. */
+@font-face { font-family: 'Byline Script'; src: url('assets/byline.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+.site-name { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.site-name .brand { min-height: 32px; }
+.byline { font: 700 17px/24px 'Byline Script', cursive; text-decoration: none; white-space: nowrap; margin-left: 42px; }
+.byline:hover { text-decoration: underline; text-underline-offset: 3px; }
 .brand img { height: 32px; width: 32px; }
 .nav { display: flex; align-items: center; gap: 4px; }
 .nav a { color: var(--ink-2); text-decoration: none; font-weight: 500; font-size: 15px; padding: 12px 12px; border-radius: var(--radius-sm); }
@@ -270,10 +276,13 @@ footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--i
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="wrap top">
-  <a class="brand" href="#main" aria-label="mcpify home">
-    <img src="assets/mcpify-mark.svg" alt="" width="32" height="32">
-    <span>mcpify</span>
-  </a>
+  <div class="site-name">
+    <a class="brand" href="#main" aria-label="mcpify home">
+      <img src="assets/mcpify-mark.svg" alt="" width="32" height="32">
+      <span>mcpify</span>
+    </a>
+    <a class="byline" href="https://ngnomads.dev/">by Ngnomads</a>
+  </div>
   <nav class="nav" aria-label="Page">
     <a class="keep" href="https://www.npmjs.com/package/@ng-nomads/mcpify">npm</a>
     <a class="btn" href="https://github.com/ng-nomads/mcpify">
