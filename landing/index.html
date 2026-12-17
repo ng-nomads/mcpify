@@ -112,10 +112,14 @@ p code, li code, td code { font-size: 0.9em; color: var(--ink); white-space: now
 .brand:hover { color: var(--ink); }
 /* "by Ngnomads": a subset of Dancing Script (SIL OFL 1.1) with the letters of the byline. */
 @font-face { font-family: 'Byline Script'; src: url('assets/byline.woff2') format('woff2'); font-weight: 700; font-display: swap; }
-.site-name { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
-.site-name .brand { min-height: 32px; }
-.byline { font: 700 17px/24px 'Byline Script', cursive; text-decoration: none; white-space: nowrap; margin-left: 42px; }
-.byline:hover { text-decoration: underline; text-underline-offset: 3px; }
+.site-name { --mark: 54px; --title: 28px; --by: 18px; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+/* The mark is as high as the title and the byline together. The byline sits in the free space below the title. */
+.site-name .brand { align-items: flex-start; gap: 12px; height: var(--mark); min-height: 0; color: var(--ink); text-decoration: none; font-weight: 700; font-size: var(--title); line-height: calc(var(--mark) * 0.58); letter-spacing: -0.01em; white-space: nowrap; max-width: 100%; }
+.site-name .brand img { width: var(--mark); height: var(--mark); flex: none; }
+.site-name .brand:hover { color: var(--accent); }
+.byline { position: relative; margin: calc(var(--mark) * -0.42) 0 0 calc(var(--mark) + 13px); font: 700 var(--by)/calc(var(--mark) * 0.42) 'Byline Script', cursive; letter-spacing: 0.09em; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.byline:hover { color: var(--accent); }
+@media (max-width: 720px) { .site-name { --mark: 44px; --title: 21px; --by: 15px; } .site-name .brand { gap: 10px; } .byline { margin-left: calc(var(--mark) + 11px); letter-spacing: 0.07em; } }
 .brand img { height: 32px; width: 32px; }
 .nav { display: flex; align-items: center; gap: 4px; }
 .nav a { color: var(--ink-2); text-decoration: none; font-weight: 500; font-size: 15px; padding: 12px 12px; border-radius: var(--radius-sm); }
@@ -278,7 +282,7 @@ footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--i
 <header class="wrap top">
   <div class="site-name">
     <a class="brand" href="#main" aria-label="mcpify home">
-      <img src="assets/mcpify-mark.svg" alt="" width="32" height="32">
+      <img src="assets/mcpify-mark.svg" alt="" width="54" height="54">
       <span>mcpify</span>
     </a>
     <a class="byline" href="https://ngnomads.dev/">by Ngnomads</a>
