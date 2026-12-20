@@ -5,6 +5,7 @@
  * (at most 5), and each different word found adds 10.
  */
 import type { LibraryModel } from '../../model/library-model.js';
+import { readItemId } from '../../model/item-id.js';
 import { cleanText } from '../../shared/text/clean-text.js';
 
 /** One searchable record. */
@@ -34,7 +35,7 @@ export function buildSearchRecords(model: LibraryModel, types: Array<SearchRecor
     for (const apiItem of model.items) {
       const members = [...apiItem.inputs, ...apiItem.outputs].map((member) => `${member.name} ${member.description ?? ''}`);
       const body = [apiItem.selector, apiItem.pipeName, apiItem.description, ...members].filter(Boolean).join('\n');
-      records.push({ library: model.name, type: 'item', id: apiItem.name, title: `${apiItem.name} ${apiItem.selector ?? ''}`.trim(), body });
+      records.push({ library: model.name, type: 'item', id: readItemId(model, apiItem), title: `${apiItem.name} ${apiItem.selector ?? ''}`.trim(), body });
     }
   }
   if (types.includes('page')) {

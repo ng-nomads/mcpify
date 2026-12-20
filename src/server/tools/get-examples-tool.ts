@@ -1,6 +1,7 @@
 /**
  * Tool `get_examples`: stories and examples with code for one item.
  */
+import { isExampleOf } from '../../model/item-id.js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { Example, LibraryModel } from '../../model/library-model.js';
 import { runTool, toToolResult, wrapLibraryText } from '../format/format-result.js';
@@ -28,7 +29,7 @@ export function registerExamplesTool(server: McpServer, store: LibraryStore): vo
         if (!name) return listExamples(store.getLibraries(library));
         const found = store.findItem(name, library);
         if (!found) return notFound(store, name, library);
-        const examples = found.model.examples.filter((example) => example.itemName === found.apiItem.name);
+        const examples = found.model.examples.filter((example) => isExampleOf(example, found.apiItem));
         if (examples.length === 0) {
           return toToolResult([found.model], `No examples for ${found.apiItem.name}. Use get_usage for a usage made from the API.`);
         }

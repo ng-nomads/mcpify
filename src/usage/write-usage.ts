@@ -53,7 +53,8 @@ export function writeUsage(model: LibraryModel, apiItem: ApiItem, values: Record
 /** Finds the NgModule that exports a non-standalone item. */
 export function findOwnerModule(model: LibraryModel, apiItem: ApiItem): ApiItem | undefined {
   if (apiItem.standalone === true) return undefined;
-  return model.items.find((candidate) => candidate.kind === 'ngmodule' && candidate.exports?.includes(apiItem.name));
+  const owners = model.items.filter((candidate) => candidate.kind === 'ngmodule' && candidate.exports?.includes(apiItem.name));
+  return owners.find((owner) => owner.importPath === apiItem.importPath) ?? owners[0];
 }
 
 function writeOtherUsage(apiItem: ApiItem, importPath: string): WrittenUsage {

@@ -9,7 +9,7 @@ import { cleanText, truncateText } from '../../shared/text/clean-text.js';
 import { findFirstFile, readTextFile } from '../../shared/files/read-text-file.js';
 import type { AdapterContext, SourceAdapter } from '../source-adapter.js';
 import { readDtsExports } from './declarations/read-dts-exports.js';
-import { applyFesmFacts, readFesmFacts } from './fesm/read-fesm-files.js';
+import { applyDefaults, applyFesmFacts, readFesmFacts } from './fesm/read-fesm-files.js';
 import { readEntryPoints } from './read-entry-points.js';
 
 /** The largest README text that is kept (200 KB). */
@@ -36,7 +36,10 @@ export const packageAdapter: SourceAdapter = {
     } else {
       const api = readDtsExports(packageDir, entryPoints);
       const fesm = readFesmFacts(entryPoints);
-      for (const partialItem of api.items) applyFesmFacts(partialItem, fesm.facts.get(partialItem.name));
+      for (const partialItem of api.items) {
+        applyFesmFacts(partialItem, fesm.find(partialItem.name, partialItem.importPath));
+        for (const baseClass of partialItem.baseClasses ?? []) applyDefaults(partialItem, fesm.find(baseClass, partialItem.importPath));
+      }
       result.items = api.items;
       result.examples = api.examples;
       result.report.notes.push(...api.notes);

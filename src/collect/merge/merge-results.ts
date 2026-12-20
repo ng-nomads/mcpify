@@ -47,7 +47,7 @@ function mergeExamples(examples: PartialExample[], model: LibraryModel): Example
   for (const { itemHint, ...example } of sorted) {
     const itemName = resolveItemName(example.itemName, itemHint, model);
     const withHtml = addHtmlFromArgs({ ...example, itemName }, model, typeAliases);
-    const key = `${itemName ?? ''}|${withHtml.html ?? ''}|${withHtml.ts ?? ''}|${withHtml.html || withHtml.ts ? '' : withHtml.id}`;
+    const key = `${withHtml.importPath ?? ''}|${itemName ?? ''}|${withHtml.html ?? ''}|${withHtml.ts ?? ''}|${withHtml.html || withHtml.ts ? '' : withHtml.id}`;
     if (seen.has(key)) continue;
     seen.add(key);
     merged.push(removeUndefined(withHtml));

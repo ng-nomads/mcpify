@@ -42,7 +42,7 @@ export function mergeItems(results: SourceResult[]): MergedItems {
   const dropped = new Map<SourceName, string[]>();
   const apiResults = results.filter((result) => API_SOURCES.has(result.source) && result.items.length > 0);
   for (const result of apiResults) {
-    for (const part of result.items) addToGroup(groups, part.name, { source: result.source, part });
+    for (const part of result.items) addToGroup(groups, findApiKey(part, result.source, groups), { source: result.source, part });
   }
   const hasApi = groups.size > 0;
   const targets: HintTarget[] = [...groups.values()].map((group) => ({ name: group[0]!.part.name, kind: group[0]!.part.kind, selector: group[0]!.part.selector }));
@@ -55,9 +55,21 @@ export function mergeItems(results: SourceResult[]): MergedItems {
       else dropped.set(result.source, [...(dropped.get(result.source) ?? []), part.name]);
     }
   }
-  const items = [...groups.entries()].map(([name, group]) => buildItem(name, group));
+  const items = [...groups.values()].map((group) => buildItem(group[0]!.part.name, group));
   items.sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || a.name.localeCompare(b.name));
   return { items, dropped };
+}
+
+/**
+ * The key is the name. When another entry point of the same source has an item with that name,
+ * the key has the import path too, so both items stay.
+ */
+function findApiKey(part: PartialItem, source: SourceName, groups: Map<string, SourcedItem[]>): string {
+  const fullKey = `${part.importPath ?? ''}#${part.name}`;
+  if (groups.has(fullKey)) return fullKey;
+  const sameName = groups.get(part.name);
+  if (!sameName || sameName[0]!.part.importPath === part.importPath) return part.name;
+  return sameName.some((entry) => entry.source === source) ? fullKey : part.name;
 }
 
 function findGroupName(part: PartialItem, groups: Map<string, SourcedItem[]>, targets: HintTarget[]): string | undefined {

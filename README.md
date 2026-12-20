@@ -62,7 +62,7 @@ npx @ng-nomads/mcpify config --package @acme/ui --editor claude    # or cursor, 
 - **Claude Code.** Run the printed command in the app root:
 
   ```sh
-  claude mcp add --scope project acme-ui -- npx -y @ng-nomads/mcpify@0.1.0 --package @acme/ui
+  claude mcp add --scope project acme-ui -- npx -y @ng-nomads/mcpify@0.1.1 --package @acme/ui
   ```
 
   `--scope project` writes `.mcp.json` in the app root, so the whole team gets it from git. Without it, the server is for you only. Start `claude` in the app root and type `/mcp`: `acme-ui` shows as connected, with 8 tools.
@@ -148,7 +148,7 @@ The library runtime dependencies do not change. The package gets one JSON file. 
 <summary><strong>Claude Code</strong></summary>
 
 ```sh
-claude mcp add --scope project acme-ui -- npx -y @ng-nomads/mcpify@0.1.0 --package @acme/ui
+claude mcp add --scope project acme-ui -- npx -y @ng-nomads/mcpify@0.1.1 --package @acme/ui
 ```
 
 or `.mcp.json` in the app root:
@@ -158,7 +158,7 @@ or `.mcp.json` in the app root:
   "mcpServers": {
     "acme-ui": {
       "command": "npx",
-      "args": ["-y", "@ng-nomads/mcpify@0.1.0", "--package", "@acme/ui"]
+      "args": ["-y", "@ng-nomads/mcpify@0.1.1", "--package", "@acme/ui"]
     }
   }
 }
@@ -174,7 +174,7 @@ or `.mcp.json` in the app root:
   "mcpServers": {
     "acme-ui": {
       "command": "npx",
-      "args": ["-y", "@ng-nomads/mcpify@0.1.0", "--package", "@acme/ui"]
+      "args": ["-y", "@ng-nomads/mcpify@0.1.1", "--package", "@acme/ui"]
     }
   }
 }
@@ -191,7 +191,7 @@ or `.mcp.json` in the app root:
     "acme-ui": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@ng-nomads/mcpify@0.1.0", "--package", "@acme/ui"],
+      "args": ["-y", "@ng-nomads/mcpify@0.1.1", "--package", "@acme/ui"],
       "tools": ["*"]
     }
   }

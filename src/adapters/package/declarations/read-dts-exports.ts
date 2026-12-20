@@ -8,6 +8,7 @@ import type { EntryPoint } from '../../../model/library-model.js';
 import type { PartialExample, PartialItem } from '../../../model/source-result.js';
 import { truncateText } from '../../../shared/text/clean-text.js';
 import { createDtsProgram } from './create-dts-program.js';
+import { listBaseClasses } from './list-base-classes.js';
 import { readDtsClass } from './read-dts-class.js';
 import { readJsDoc } from '../../../shared/ast/read-js-doc.js';
 import { printType, readNamespaceNames } from './read-member-type.js';
@@ -40,7 +41,7 @@ export function readDtsExports(packageDir: string, entryPoints: EntryPoint[]): D
       const declaration = target.declarations?.[0];
       if (!declaration || seen.has(declaration)) continue;
       seen.add(declaration);
-      readExport(declaration, target, exported.name, entry.importPath, api);
+      readExport(declaration, target, exported.name, entry.importPath, api, checker);
     }
   }
   return api;
@@ -52,12 +53,15 @@ function readExport(
   name: string,
   importPath: string,
   api: DtsApi,
+  checker: ts.TypeChecker,
 ): void {
   const namespaces = readNamespaceNames(declaration.getSourceFile());
   if (ts.isClassDeclaration(declaration)) {
-    const { item, examples } = readDtsClass(declaration, name, namespaces);
+    const bases = listBaseClasses(declaration, checker);
+    const allNamespaces = new Set([declaration, ...bases].flatMap((node) => [...readNamespaceNames(node.getSourceFile())]));
+    const { item, examples } = readDtsClass(declaration, name, allNamespaces, bases);
     api.items.push({ ...item, importPath });
-    examples.forEach((code, index) => api.examples.push(toExample(name, code, index)));
+    examples.forEach((code, index) => api.examples.push(toExample(name, code, index, importPath)));
     return;
   }
   const kind = readSymbolKind(declaration);
@@ -99,12 +103,13 @@ function stripJsDoc(text: string): string {
   return text.replace(/\/\*\*[\s\S]*?\*\/\s*/g, '').replace(/\n\s*\n/g, '\n');
 }
 
-function toExample(itemName: string, code: string, index: number): PartialExample {
+function toExample(itemName: string, code: string, index: number, importPath: string): PartialExample {
   const isTemplate = /^\s*</.test(code);
   return {
     id: `${itemName}-jsdoc-${index + 1}`.toLowerCase(),
     title: `${itemName} JSDoc example ${index + 1}`,
     itemName,
+    importPath,
     html: isTemplate ? code : undefined,
     ts: isTemplate ? undefined : code,
     source: 'package',

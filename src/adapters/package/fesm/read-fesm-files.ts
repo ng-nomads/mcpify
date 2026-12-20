@@ -13,27 +13,45 @@ import { readClassFacts, type ClassFacts } from './read-class-facts.js';
 
 const MAX_MODULE_FILES = 400;
 
+/** The facts of all classes. `find` looks first in the file of the entry point: two files can have a class with the same name. */
+export interface FesmFacts {
+  fileCount: number;
+  find(className: string, importPath?: string): ClassFacts | undefined;
+}
+
 /** Reads the class facts of every `.mjs` file in the folders of the entry points. */
-export function readFesmFacts(entryPoints: EntryPoint[]): { facts: Map<string, ClassFacts>; fileCount: number } {
+export function readFesmFacts(entryPoints: EntryPoint[]): FesmFacts {
   const facts = new Map<string, ClassFacts>();
+  const factsByFile = new Map<string, Map<string, ClassFacts>>();
   const files = listModuleFiles(entryPoints);
   for (const file of files) {
     const text = readTextFile(file);
     if (!text || !text.includes('class ')) continue;
-    for (const [name, classFacts] of readClassFacts(parseSource(file, text))) {
+    const fileFacts = readClassFacts(parseSource(file, text));
+    factsByFile.set(file, fileFacts);
+    for (const [name, classFacts] of fileFacts) {
       if (!facts.has(name)) facts.set(name, classFacts);
     }
   }
-  return { facts, fileCount: files.length };
+  const fileByImportPath = new Map(entryPoints.map((entry) => [entry.importPath, entry.moduleFile]));
+  return {
+    fileCount: files.length,
+    find: (name, importPath) => factsByFile.get(fileByImportPath.get(importPath ?? '') ?? '')?.get(name) ?? facts.get(name),
+  };
+}
+
+/** Adds the input defaults of a class, or of one of its base classes. A known default stays. */
+export function applyDefaults(partialItem: PartialItem, facts: ClassFacts | undefined): void {
+  for (const input of partialItem.inputs ?? []) {
+    const value = facts?.defaults.get(input.property ?? input.name);
+    if (value !== undefined && input.defaultValue === undefined && !input.required) input.defaultValue = value;
+  }
 }
 
 /** Adds the FESM facts to an item from the `.d.ts` files. */
 export function applyFesmFacts(partialItem: PartialItem, facts: ClassFacts | undefined): void {
   if (!facts) return;
-  for (const input of partialItem.inputs ?? []) {
-    const value = facts.defaults.get(input.property ?? input.name);
-    if (value !== undefined && input.defaultValue === undefined && !input.required) input.defaultValue = value;
-  }
+  applyDefaults(partialItem, facts);
   const declaration = facts.declaration;
   if (!declaration) return;
   const selector = declaration['selector'];

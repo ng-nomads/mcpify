@@ -1,6 +1,6 @@
 {
   "name": "@ng-nomads/mcpify",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Give any Angular library an MCP server. AI coding assistants look up its components, API and usage from the installed package, Storybook, Compodoc or neo-docs data.",
   "keywords": [
     "angular",

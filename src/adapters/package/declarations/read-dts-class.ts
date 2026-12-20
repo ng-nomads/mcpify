@@ -6,6 +6,7 @@ import ts from 'typescript';
 import { readPropertyName } from '../../../shared/ast/parse-source.js';
 import type { PartialInput, PartialItem, PartialOutput } from '../../../model/source-result.js';
 import type { MethodMember } from '../../../model/library-model.js';
+import { readClassName } from './list-base-classes.js';
 import { readAngularDeclaration, type AngularDeclaration } from './read-angular-declaration.js';
 import { readJsDoc, type JsDocParts } from '../../../shared/ast/read-js-doc.js';
 import { printType, readInputType, readOutputType } from './read-member-type.js';
@@ -23,22 +24,38 @@ export interface DtsClassResult {
   examples: string[];
 }
 
-/** Reads a class declaration. `exportName` is the name in the public API. */
-export function readDtsClass(node: ts.ClassDeclaration, exportName: string, namespaces: Set<string>): DtsClassResult {
-  const declaration = readAngularDeclaration(node);
-  const members = groupMembers(node);
+/** Reads a class declaration. `exportName` is the name in the public API, `bases` are its base classes. */
+export function readDtsClass(node: ts.ClassDeclaration, exportName: string, namespaces: Set<string>, bases: ts.ClassDeclaration[] = []): DtsClassResult {
+  const declaration = addInheritedMembers(readAngularDeclaration(node), bases);
+  const members = groupMembers([node, ...bases]);
   const jsDoc = readJsDoc(node);
   const partialItem: PartialItem = {
     name: exportName,
     kind: declaration?.kind ?? 'class',
     description: jsDoc.description,
     deprecated: jsDoc.deprecated,
-    methods: readMethods(node, namespaces, declaration),
+    methods: readMethods([node, ...bases], namespaces, declaration),
     extends: readBaseClass(node),
+    baseClasses: bases.length > 0 ? bases.map(readClassName) : undefined,
     abstract: node.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.AbstractKeyword) || undefined,
   };
   if (declaration) applyDeclaration(partialItem, declaration, members, namespaces);
   return { item: partialItem, examples: jsDoc.examples };
+}
+
+/** Adds the inputs and outputs of the base classes. The nearest class wins. */
+function addInheritedMembers(declaration: AngularDeclaration | undefined, bases: ts.ClassDeclaration[]): AngularDeclaration | undefined {
+  if (declaration?.kind !== 'component' && declaration?.kind !== 'directive') return declaration;
+  const inherited = bases.map((base) => readAngularDeclaration(base)).filter((base) => base !== undefined);
+  return {
+    ...declaration,
+    inputs: keepFirst([declaration, ...inherited].flatMap((part) => part.inputs)),
+    outputs: keepFirst([declaration, ...inherited].flatMap((part) => part.outputs)),
+  };
+}
+
+function keepFirst<T extends { property: string }>(members: T[]): T[] {
+  return members.filter((member, index) => members.findIndex((other) => other.property === member.property) === index);
 }
 
 function applyDeclaration(
@@ -98,12 +115,16 @@ function readOutput(
   };
 }
 
-function readMethods(node: ts.ClassDeclaration, namespaces: Set<string>, declaration?: AngularDeclaration): MethodMember[] {
+/** Reads the methods of the classes. All overloads of a name come from the nearest class that has it. */
+function readMethods(classes: ts.ClassDeclaration[], namespaces: Set<string>, declaration?: AngularDeclaration): MethodMember[] {
   if (declaration?.kind === 'pipe' || declaration?.kind === 'ngmodule') return [];
   const methods: MethodMember[] = [];
-  for (const member of node.members) {
+  const owners = new Map<string, ts.Node>();
+  for (const member of classes.flatMap((node) => [...node.members])) {
     if (!ts.isMethodDeclaration(member) || !isPublic(member)) continue;
     const name = readPropertyName(member.name);
+    if (name && !owners.has(name)) owners.set(name, member.parent);
+    if (name && owners.get(name) !== member.parent) continue;
     if (!name || name.startsWith('ɵ') || name.startsWith('_') || LIFECYCLE_HOOKS.has(name)) continue;
     const parameters = member.parameters.map((parameter) => parameter.getText()).join(', ');
     const returnType = printType(member.type, namespaces) ?? 'void';
@@ -132,9 +153,10 @@ function readFirstJsDoc(elements: ts.ClassElement[]): JsDocParts {
   return { examples: [] };
 }
 
-function groupMembers(node: ts.ClassDeclaration): Map<string, ts.ClassElement[]> {
+/** Groups the members by name. Members of the nearest class come first. */
+function groupMembers(classes: ts.ClassDeclaration[]): Map<string, ts.ClassElement[]> {
   const members = new Map<string, ts.ClassElement[]>();
-  for (const member of node.members) {
+  for (const member of classes.flatMap((node) => [...node.members])) {
     const name = member.name ? readPropertyName(member.name) : undefined;
     if (!name) continue;
     members.set(name, [...(members.get(name) ?? []), member]);

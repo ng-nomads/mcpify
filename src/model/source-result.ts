@@ -31,6 +31,8 @@ export interface PartialItem
    * The merge step finds the item with a name rule.
    */
   nameHint?: string;
+  /** The base classes in this package, from the nearest to the farthest. Only the package adapter uses it. */
+  baseClasses?: string[];
 }
 
 /** An example whose item is known only by a hint (for example a story title). */

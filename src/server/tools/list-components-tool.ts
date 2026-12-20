@@ -1,6 +1,7 @@
 /**
  * Tools `list_components` and `search_components`.
  */
+import { hasItemId } from '../../model/item-id.js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { ANGULAR_KINDS, type ApiItem, type LibraryModel } from '../../model/library-model.js';
@@ -69,7 +70,7 @@ function registerSearchComponentsTool(server: McpServer, store: LibraryStore, de
         const hits = searchRecords(records, query, limit ?? 10);
         const lines = hits.map((hit) => {
           const model = models.find((candidate) => candidate.name === hit.record.library)!;
-          const apiItem = model.items.find((candidate) => candidate.name === hit.record.id)!;
+          const apiItem = model.items.find((candidate) => hasItemId(candidate, hit.record.id))!;
           return `${formatItemLine(apiItem)}${models.length > 1 ? ` [${model.name}]` : ''}`;
         });
         return toToolResult(models, lines.length > 0 ? lines.join('\n') : `No match for "${query}".`);

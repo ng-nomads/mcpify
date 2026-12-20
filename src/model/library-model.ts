@@ -121,6 +121,8 @@ export interface Example {
   title: string;
   /** The name of the item that the example shows. */
   itemName?: string;
+  /** The import path of the item, when the source knows it. */
+  importPath?: string;
   description?: string;
   html?: string;
   ts?: string;

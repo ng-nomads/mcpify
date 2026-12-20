@@ -2,6 +2,7 @@
  * Holds the libraries that the server serves. Each library loads one time,
  * on first use, so the server answers `initialize` at once.
  */
+import { hasItemId } from '../model/item-id.js';
 import type { ApiItem, LibraryModel } from '../model/library-model.js';
 
 /** Loads the model of one library. */
@@ -35,7 +36,7 @@ export class LibraryStore {
     return this.load().errors;
   }
 
-  /** Finds an item by class name, selector or pipe name. */
+  /** Finds an item by class name, `importPath#name`, selector or pipe name. */
   findItem(name: string, library?: string): FoundItem | undefined {
     const models = this.getLibraries(library);
     for (const match of [matchExact, matchSelector, matchLoose]) {
@@ -64,7 +65,7 @@ export class LibraryStore {
 }
 
 function matchExact(candidate: ApiItem, name: string): boolean {
-  return candidate.name === name;
+  return hasItemId(candidate, name);
 }
 
 function matchSelector(candidate: ApiItem, name: string): boolean {

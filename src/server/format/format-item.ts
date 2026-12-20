@@ -1,6 +1,7 @@
 /**
  * Writes the API of one item as compact markdown text for an assistant.
  */
+import { isExampleOf, readItemId } from '../../model/item-id.js';
 import { COMPUTED_DEFAULT, COMPUTED_DEFAULT_NOTE, NO_SELECTOR_TEXT, type ApiItem, type InputMember, type LibraryModel, type OutputMember } from '../../model/library-model.js';
 import { summarize } from '../../shared/text/clean-text.js';
 import { findOwnerModule } from '../../usage/write-usage.js';
@@ -85,9 +86,11 @@ function writeOutput(output: OutputMember, detail: Detail): string {
 }
 
 function writeFooter(model: LibraryModel, apiItem: ApiItem): string[] {
-  const examples = model.examples.filter((example) => example.itemName === apiItem.name).length;
+  const examples = model.examples.filter((example) => isExampleOf(example, apiItem)).length;
   const pages = model.pages.filter((page) => page.itemName === apiItem.name).map((page) => page.id);
   const lines = [`Sources: ${apiItem.sources.join(', ')}.`];
+  const sameName = model.items.filter((other) => other !== apiItem && other.name === apiItem.name).map((other) => readItemId(model, other));
+  if (sameName.length > 0) lines.push(`Other items with this name: ${sameName.join(', ')}.`);
   if (examples > 0) lines.push(`Examples: ${examples} (use get_examples).`);
   if (pages.length > 0) lines.push(`Docs pages: ${pages.join(', ')} (use get_docs).`);
   return lines;
