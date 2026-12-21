@@ -110,16 +110,17 @@ p code, li code, td code { font-size: 0.9em; color: var(--ink); white-space: now
 .top { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 80px; }
 .brand { display: flex; align-items: center; gap: 10px; min-height: 48px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 22px; letter-spacing: -0.01em; }
 .brand:hover { color: var(--ink); }
-/* "by Ngnomads": a subset of Dancing Script (SIL OFL 1.1) with the letters of the byline. */
-@font-face { font-family: 'Byline Script'; src: url('assets/byline.woff2') format('woff2'); font-weight: 700; font-display: swap; }
-.site-name { --mark: 54px; --title: 28px; --by: 18px; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+/* "by Ngnomads": a subset of Sacramento (SIL OFL 1.1), renamed "Ngnomads Byline" as the license asks, with the letters of the byline. */
+@font-face { font-family: 'Byline Script'; src: url('assets/byline.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+.site-name { --mark: 54px; --title: 28px; --by: 22px; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 /* The mark is as high as the title and the byline together. The byline sits in the free space below the title. */
 .site-name .brand { align-items: flex-start; gap: 12px; height: var(--mark); min-height: 0; color: var(--ink); text-decoration: none; font-weight: 700; font-size: var(--title); line-height: calc(var(--mark) * 0.58); letter-spacing: -0.01em; white-space: nowrap; max-width: 100%; }
 .site-name .brand img { width: var(--mark); height: var(--mark); flex: none; }
 .site-name .brand:hover { color: var(--accent); }
-.byline { position: relative; margin: calc(var(--mark) * -0.42) 0 0 calc(var(--mark) + 13px); font: 700 var(--by)/calc(var(--mark) * 0.42) 'Byline Script', cursive; letter-spacing: 0.09em; color: var(--ink); text-decoration: none; white-space: nowrap; }
-.byline:hover { color: var(--accent); }
-@media (max-width: 720px) { .site-name { --mark: 44px; --title: 21px; --by: 15px; } .site-name .brand { gap: 10px; } .byline { margin-left: calc(var(--mark) + 11px); letter-spacing: 0.07em; } }
+.byline { position: relative; display: inline-block; margin: calc(var(--mark) * -0.42) 0 0 calc(var(--mark) + 8px); padding: 1px 12px 5px 11px; border: 1.5px solid #7cc4f5; border-radius: 999px; background: #131921; color: #fff; font: 400 var(--by)/calc(var(--mark) * 0.42 - 4px) 'Byline Script', cursive; -webkit-text-stroke: 0.5px currentColor; letter-spacing: 0.03em; text-decoration: none; white-space: nowrap; transition: border-color 150ms, box-shadow 150ms; }
+/* Like the alexa button: a navy pill with a light blue outline. */
+.byline:hover, .byline:focus-visible { color: #fff; border-color: #a8dcff; box-shadow: 0 0 0 3px rgb(124 196 245 / 0.3); }
+@media (max-width: 720px) { .site-name { --mark: 44px; --title: 21px; --by: 19px; } .site-name .brand { gap: 10px; } .byline { margin-left: calc(var(--mark) + 7px); letter-spacing: 0.02em; } }
 .brand img { height: 32px; width: 32px; }
 .nav { display: flex; align-items: center; gap: 4px; }
 .nav a { color: var(--ink-2); text-decoration: none; font-weight: 500; font-size: 15px; padding: 12px 12px; border-radius: var(--radius-sm); }
@@ -285,11 +286,11 @@ footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--i
       <img src="assets/mcpify-mark.svg" alt="" width="54" height="54">
       <span>mcpify</span>
     </a>
-    <a class="byline" href="https://ngnomads.dev/">by Ngnomads</a>
+    <a class="byline" href="https://ngnomads.dev/" target="_blank" rel="noopener">by Ngnomads</a>
   </div>
   <nav class="nav" aria-label="Page">
-    <a class="keep" href="https://www.npmjs.com/package/@ng-nomads/mcpify">npm</a>
-    <a class="btn" href="https://github.com/ng-nomads/mcpify">
+    <a class="keep" href="https://www.npmjs.com/package/@ng-nomads/mcpify" target="_blank" rel="noopener">npm</a>
+    <a class="btn" href="https://github.com/ng-nomads/mcpify" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03a9.5 9.5 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
       GitHub
     </a>
@@ -307,7 +308,7 @@ footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--i
         <button class="copy" aria-live="polite" type="button" data-copy="hero-cmd" aria-label="Copy the inspect command">Copy</button>
       </div>
     </div>
-    <p class="hero-links">Version 0.1.1 · Node 20 or later · <a href="https://www.npmjs.com/package/@ng-nomads/mcpify">Package on npm</a> · <a href="https://github.com/ng-nomads/mcpify">Source on GitHub</a></p>
+    <p class="hero-links">Version 0.1.1 · Node 20 or later · <a href="https://www.npmjs.com/package/@ng-nomads/mcpify" target="_blank" rel="noopener">Package on npm</a> · <a href="https://github.com/ng-nomads/mcpify" target="_blank" rel="noopener">Source on GitHub</a></p>
   </div>
 
   <section id="start" aria-labelledby="start-title">
@@ -513,10 +514,10 @@ npm run build:mcp            <span class="c"># adds mcp/library.json</span></cod
       <span>mcpify</span>
     </a>
     <nav aria-label="Links">
-      <a href="https://www.npmjs.com/package/@ng-nomads/mcpify">Package on npm</a>
-      <a href="https://github.com/ng-nomads/mcpify">Source on GitHub</a>
-      <a href="https://github.com/ng-nomads/mcpify/issues">Report an issue</a>
-      <a href="https://ngnomads.dev">ng-nomads</a>
+      <a href="https://www.npmjs.com/package/@ng-nomads/mcpify" target="_blank" rel="noopener">Package on npm</a>
+      <a href="https://github.com/ng-nomads/mcpify" target="_blank" rel="noopener">Source on GitHub</a>
+      <a href="https://github.com/ng-nomads/mcpify/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="https://ngnomads.dev" target="_blank" rel="noopener">ng-nomads</a>
       <span>MIT license</span>
     </nav>
   </div>
