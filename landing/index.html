@@ -117,10 +117,11 @@ p code, li code, td code { font-size: 0.9em; color: var(--ink); white-space: now
 .site-name .brand { align-items: flex-start; gap: 12px; height: var(--mark); min-height: 0; color: var(--ink); text-decoration: none; font-weight: 700; font-size: var(--title); line-height: calc(var(--mark) * 0.58); letter-spacing: -0.01em; white-space: nowrap; max-width: 100%; }
 .site-name .brand img { width: var(--mark); height: var(--mark); flex: none; }
 .site-name .brand:hover { color: var(--accent); }
-.byline { position: relative; display: inline-block; margin: calc(var(--mark) * -0.42) 0 0 calc(var(--mark) + 8px); padding: 1px 12px 5px 11px; border: 1.5px solid #7cc4f5; border-radius: 999px; background: #131921; color: #fff; font: 400 var(--by)/calc(var(--mark) * 0.42 - 4px) 'Byline Script', cursive; -webkit-text-stroke: 0.5px currentColor; letter-spacing: 0.03em; text-decoration: none; white-space: nowrap; transition: border-color 150ms, box-shadow 150ms; }
-/* Like the alexa button: a navy pill with a light blue outline. */
-.byline:hover, .byline:focus-visible { color: #fff; border-color: #a8dcff; box-shadow: 0 0 0 3px rgb(124 196 245 / 0.3); }
-@media (max-width: 720px) { .site-name { --mark: 44px; --title: 21px; --by: 19px; } .site-name .brand { gap: 10px; } .byline { margin-left: calc(var(--mark) + 7px); letter-spacing: 0.02em; } }
+.byline { position: relative; margin: calc(var(--mark) * -0.42) 0 0 calc(var(--mark) + 13px); font: 400 var(--by)/calc(var(--mark) * 0.42) 'Byline Script', cursive; -webkit-text-stroke: 0.5px currentColor; letter-spacing: 0.04em; color: var(--ink); text-decoration: none; white-space: nowrap; transition: color 150ms; }
+.byline:hover, .byline:focus-visible { color: #06c; }
+/* #06c is too dark on a dark page: the same blue, lighter. */
+@media (prefers-color-scheme: dark) { .byline:hover, .byline:focus-visible { color: #4da3ff; } }
+@media (max-width: 720px) { .site-name { --mark: 44px; --title: 21px; --by: 19px; } .site-name .brand { gap: 10px; } .byline { margin-left: calc(var(--mark) + 11px); letter-spacing: 0.03em; } }
 .brand img { height: 32px; width: 32px; }
 .nav { display: flex; align-items: center; gap: 4px; }
 .nav a { color: var(--ink-2); text-decoration: none; font-weight: 500; font-size: 15px; padding: 12px 12px; border-radius: var(--radius-sm); }
