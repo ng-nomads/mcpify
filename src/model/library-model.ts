@@ -3,86 +3,11 @@
  * Every adapter fills a part of it. The merge step joins the parts.
  * The server and the data file (`mcp/library.json`) use this model.
  */
+import type { ContentSlot, InputMember, MethodMember, OutputMember } from './member-model.js';
+import type { ItemKind, SourceName } from './model-constants.js';
 
-/** The schema version of the data file. Change it when a field changes meaning. */
-export const SCHEMA_VERSION = 1;
-
-/** The name of a source adapter. */
-export type SourceName = 'package' | 'shipped' | 'neo-docs' | 'compodoc' | 'storybook';
-
-/** The kinds that are Angular declarations or injectables. */
-export const ANGULAR_KINDS = ['component', 'directive', 'pipe', 'service', 'ngmodule'] as const;
-
-/**
- * The selector that Angular gives a component without a selector. It is an
- * internal placeholder, so mcpify drops it: the item has no selector.
- */
-export const PLACEHOLDER_SELECTOR = 'ng-component';
-
-/** The text for a component or directive without a selector. */
-export const NO_SELECTOR_TEXT = 'no selector (base class or used by routing/dialogs only)';
-
-/** The kind of a public export. */
-export type ItemKind =
-  | (typeof ANGULAR_KINDS)[number]
-  | 'class'
-  | 'function'
-  | 'constant'
-  | 'type';
-
-/** The default value text when the default is not a plain literal (it is computed at run time). */
-export const COMPUTED_DEFAULT = 'computed';
-
-/** The note that goes with a computed default. */
-export const COMPUTED_DEFAULT_NOTE = 'default is computed at runtime';
-
-/** How an input is declared. */
-export type InputApi = 'signal' | 'model' | 'decorator';
-
-/** One input of a component or directive. */
-export interface InputMember {
-  /** The public name in templates (the alias, if there is one). */
-  name: string;
-  /** The class property name. */
-  property?: string;
-  /** The type that the input accepts. */
-  type?: string;
-  required?: boolean;
-  /**
-   * The default value as source text, for example `'line'` or `false`.
-   * `computed` (no quotes) when the package default is not a plain literal.
-   */
-  defaultValue?: string;
-  description?: string;
-  deprecated?: string;
-  api?: InputApi;
-  sources: SourceName[];
-}
-
-/** One output of a component or directive. */
-export interface OutputMember {
-  name: string;
-  property?: string;
-  /** The type of the emitted value. */
-  type?: string;
-  description?: string;
-  /** True when the output comes from a `model()` input (two-way binding). */
-  fromModel?: boolean;
-  sources: SourceName[];
-}
-
-/** One `ng-content` slot. `*` is the default slot. */
-export interface ContentSlot {
-  selector: string;
-  description?: string;
-}
-
-/** One public method of a service or class. */
-export interface MethodMember {
-  name: string;
-  signature: string;
-  description?: string;
-}
+export * from './member-model.js';
+export * from './model-constants.js';
 
 /** One public export of the library. */
 export interface ApiItem {
