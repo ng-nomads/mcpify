@@ -1,6 +1,6 @@
 {
   "name": "@ng-nomads/mcpify",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Let AI assistants read the components and API of any Angular library (MCP server).",
   "keywords": [
     "angular",
