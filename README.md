@@ -1,11 +1,35 @@
 # @ng-nomads/mcpify
 
-An MCP server for any Angular library, so AI coding assistants use it correctly.
+An MCP server that lets AI coding assistants (Claude Code, Cursor, Copilot) look up the real API of any Angular library, for app teams and library authors.
 
 [![npm version](https://img.shields.io/npm/v/@ng-nomads/mcpify)](https://www.npmjs.com/package/@ng-nomads/mcpify)
-[![License: MIT](https://img.shields.io/npm/l/@ng-nomads/mcpify)](LICENSE)
+[![License: MIT](https://img.shields.io/npm/l/@ng-nomads/mcpify)](https://github.com/ng-nomads/mcpify/blob/main/LICENSE)
 
-[Website](https://mcpify.ngnomads.dev/) · [Design](docs/DESIGN.md) · [Issues](https://github.com/ng-nomads/mcpify/issues)
+Site: [mcpify.ngnomads.dev](https://mcpify.ngnomads.dev/) · [Design](https://github.com/ng-nomads/mcpify/blob/main/docs/DESIGN.md) · [Issues](https://github.com/ng-nomads/mcpify/issues)
+
+## Quick start
+
+Run these in an app that has the library (here `@acme/ui`) installed. You need Node 20 or later.
+
+```sh
+npx @ng-nomads/mcpify inspect --package @acme/ui      # see what mcpify finds
+npx @ng-nomads/mcpify config --package @acme/ui --editor claude   # print the editor config
+claude mcp add --scope project acme-ui -- npx -y @ng-nomads/mcpify@1 --package @acme/ui
+```
+
+You get an MCP server with 8 read-only tools. The assistant looks up real selectors, inputs, outputs and import paths. For Cursor and VS Code, see [Add it to the editor](#2-add-it-to-the-editor).
+
+## Contents
+
+- [Get started and check it works](#get-started-and-check-it-works): try it, add it to the editor, check, troubleshoot
+- [For library authors: ship richer data](#for-library-authors-ship-richer-data)
+- [Two modes, one core](#two-modes-one-core)
+- [Editor config](#editor-config)
+- [Tools](#tools)
+- [Sources](#sources)
+- [CLI reference](#cli-reference)
+- [Security](#security)
+- [Programmatic use](#programmatic-use)
 
 Your team uses Angular libraries. Some have Storybook, some have Compodoc or neo-docs, some have no docs at all. An AI assistant (Claude Code, Cursor, Copilot) that writes code with them guesses selectors, input names and import paths.
 
@@ -140,7 +164,7 @@ ng build ui && npm run build:mcp    # writes dist/ui/mcp/library.json
 - the library `package.json`: `"mcpify": { "data": "./mcp/library.json" }` (ng-packagr copies it into the built package);
 - the root `package.json`: the script `build:mcp` (`mcpify build --dist dist/ui --docs .`) and `@ng-nomads/mcpify` as a dev dependency.
 
-The library runtime dependencies do not change. The package gets one JSON file. Consumers still run `npx @ng-nomads/mcpify --package @acme/ui`, which finds the file. Why a data file and not a `bin` in your package: see [docs/DESIGN.md](docs/DESIGN.md#6-author-mode-the-trade-off).
+The library runtime dependencies do not change. The package gets one JSON file. Consumers still run `npx @ng-nomads/mcpify --package @acme/ui`, which finds the file. Why a data file and not a `bin` in your package: see [docs/DESIGN.md](https://github.com/ng-nomads/mcpify/blob/main/docs/DESIGN.md#6-author-mode-the-trade-off).
 
 ## Editor config
 
@@ -244,7 +268,7 @@ mcpify fills one model of the library from each source it finds. The best source
 | `custom-elements.json` | | Later. |
 | Host bindings, queries, host directives | | Later. |
 
-## CLI
+## CLI reference
 
 ```text
 mcpify [--package <name>]... [--root <dir>] [--docs <package>=<dir>]... [--include-internal]
@@ -257,7 +281,22 @@ mcpify config --package <name> [--docs <package>=<dir>]... [--editor claude|curs
                                                                 print the editor config
 ```
 
-Node 20 or later. `--docs <dir>` (without a package name) works only with one library.
+| Option | Meaning |
+| --- | --- |
+| `-p, --package <name>` | An installed package to read. Repeat for more than one. |
+| `--root <dir>` | The folder to search `node_modules` from. Default: the current folder. |
+| `--docs <package>=<dir>` | A folder with Storybook, Compodoc, neo-docs data, stories or MDX for one library. Repeatable. The short form `--docs <dir>` works with one library only. |
+| `--dist <dir>` | A built package folder (with `package.json`) instead of `--package`. |
+| `--out <file>` | `build`: the data file to write. Default: the path in the `mcpify.data` field of `package.json` (`mcp/library.json`). |
+| `--project <dir>` | `init`: the library project to set up (for example `projects/ui`). |
+| `--dry-run` | `init`: show the changes and write nothing. |
+| `--editor <name>` | `config`: `claude`, `cursor` or `vscode`. Default: all three. |
+| `--include-internal` | Serve: also list items of private and testing entry points. |
+| `--json` | `inspect`: print the full model as JSON. |
+| `-h, --help` | Show the help. |
+| `-v, --version` | Show the version. |
+
+Node 20 or later.
 
 ## Security
 
