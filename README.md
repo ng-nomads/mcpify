@@ -21,6 +21,7 @@ You get an MCP server with 8 read-only tools. The assistant looks up real select
 
 ## Contents
 
+- [MCP server or skill?](#mcp-server-or-skill)
 - [Get started and check it works](#get-started-and-check-it-works): try it, add it to the editor, check, troubleshoot
 - [For library authors: ship richer data](#for-library-authors-ship-richer-data)
 - [Two modes, one core](#two-modes-one-core)
@@ -36,6 +37,10 @@ Your team uses Angular libraries. Some have Storybook, some have Compodoc or neo
 mcpify reads the library that is **installed in `node_modules`**, plus any docs data that it can find, and serves it over MCP. The assistant then looks up the components, the inputs and outputs, the import path and a correct usage. It works even when the library authors did nothing.
 
 mcpify reads files only. It never runs library code and makes no network calls.
+
+## MCP server or skill?
+
+mcpify gives the agent an MCP server: tools with a fixed schema, and answers from the version in `node_modules`. [llmify](https://llmify.ngnomads.dev/) gives the agent a skill: Markdown files that it reads, and that the library team can ship with its rules. Both make the agent use the real API. Most teams choose one, and you can use both. See [llmify or mcpify?](https://mcpify.ngnomads.dev/#choose-tool) for a side-by-side table, and [Find your commands](https://mcpify.ngnomads.dev/start/) for the commands for your case.
 
 ## Get started and check it works
 

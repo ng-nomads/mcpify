@@ -1,0 +1,83 @@
+{
+  "$schema": "./agents.schema.json",
+  "agents": [
+    {
+      "id": "claude",
+      "name": "Claude Code",
+      "blocks": {
+        "setup": {
+          "label": "Terminal", "forEach": "server",
+          "code": "claude mcp add --scope project {serverName} -- {serverCommand} {serverArgs|shell}",
+          "note": "Run it in the folder where you ran inspect (one line per server). --scope project writes .mcp.json there, so the whole team gets it from git."
+        },
+        "check": { "note": "Start claude in the same folder and type /mcp: the list shows {serverNames} as connected. {server} has 8 tools." }
+      }
+    },
+    {
+      "id": "codex",
+      "name": "Codex",
+      "blocks": {
+        "setup": [
+          {
+            "label": "Terminal", "forEach": "server",
+            "code": "codex mcp add {serverName} -- {serverCommand} {serverArgs|shell}",
+            "note": "One line per server. This writes ~/.codex/config.toml: the setup is for you only. Start Codex in the folder where you ran inspect, so that mcpify finds node_modules."
+          },
+          {
+            "title": "Codex, for the whole team (optional)", "label": "Add to .codex/config.toml in the project", "forEach": "server", "join": "\n\n",
+            "code": ["[mcp_servers.{serverName}]", "command = {serverCommand|json}", "args = {serverArgs|json}"],
+            "note": "Instead of codex mcp add: commit this file. Codex reads it only in a project that you trust."
+          }
+        ],
+        "check": { "label": "Terminal", "code": "codex mcp list", "note": "Or type /mcp in Codex. It lists {serverNames}." }
+      }
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "blocks": {
+        "setup": {
+          "label": "Add to .cursor/mcp.json", "forEach": "server", "join": ",\n",
+          "wrap": ["{", "  \"mcpServers\": {", "{items}", "  }", "}"],
+          "code": ["    {serverName|json}: {", "      \"command\": {serverCommand|json},", "      \"args\": {serverArgs|json}", "    }"],
+          "note": "The file is in the project root. Commit it to share the setup with the team."
+        },
+        "check": { "note": "Open Cursor Settings > MCP: the list shows {serverNames} with a green dot. {server} has 8 tools." }
+      }
+    },
+    {
+      "id": "vscode",
+      "name": "VS Code (Copilot)",
+      "blocks": {
+        "setup": [
+          {
+            "label": "Add to .mcp.json at the workspace root", "forEach": "server", "join": ",\n",
+            "wrap": ["{", "  \"mcpServers\": {", "{items}", "  }", "}"],
+            "code": [
+              "    {serverName|json}: {", "      \"type\": \"stdio\",", "      \"command\": {serverCommand|json},",
+              "      \"args\": {serverArgs|json},", "      \"tools\": [\"*\"]", "    }"
+            ],
+            "note": "VS Code reads the mcpServers format in this file. Older setups use .vscode/mcp.json with a \"servers\" object, which VS Code marks as deprecated."
+          },
+          {
+            "title": "VS Code and Claude Code use the same file", "when": { "agents": "claude" },
+            "note": "claude mcp add --scope project also writes .mcp.json. Keep one entry per server name: run the Claude Code command first, then add the missing keys of the block above to its entries."
+          }
+        ],
+        "check": { "note": "Run MCP: List Servers from the Command Palette: the list shows {serverNames} as running." }
+      }
+    },
+    {
+      "id": "vibe",
+      "name": "Mistral Vibe",
+      "blocks": {
+        "setup": {
+          "label": "Add to ~/.vibe/config.toml", "forEach": "server", "join": "\n\n",
+          "code": ["[[mcp_servers]]", "name = {serverName|json}", "transport = \"stdio\"", "command = {serverCommand|json}", "args = {serverArgs|json}"],
+          "note": "This file is for you only. Start Vibe in the folder where you ran inspect, so that mcpify finds node_modules."
+        },
+        "check": { "note": "Type /mcp status in Vibe: it lists {serverNames}." }
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "./questions.schema.json",
+  "requiredError": "Fill in this box.",
+  "steps": [
+    {
+      "id": "role", "kind": "choice", "question": "What do you build?",
+      "options": [
+        { "value": "library", "label": "A library", "hint": "Author mode. Your package ships its docs data, so that the AI assistants of app teams get it." },
+        { "value": "app", "label": "An application", "hint": "Consumer mode. Your AI assistant reads the libraries that your app has installed." }
+      ],
+      "summary": { "labels": { "library": "A library", "app": "An application" } }
+    },
+    {
+      "id": "libraryNames", "kind": "fields", "when": { "role": "library" }, "question": "Which library?",
+      "fields": [
+        { "key": "pkg", "label": "Package name", "value": "@acme/ui", "check": "package", "error": "Use an npm package name, for example @acme/ui." },
+        { "key": "project", "label": "Library project folder (with ng-package.json)", "value": "projects/ui", "check": "folder", "error": "Use a folder path without spaces, for example projects/ui." },
+        { "key": "dist", "label": "Folder of the built library (with its package.json)", "value": "dist/ui", "check": "folder", "error": "Use a folder path without spaces, for example dist/ui." }
+      ],
+      "summary": "{pkg}"
+    },
+    {
+      "id": "appNames", "kind": "fields", "when": { "role": "app" }, "question": "Which libraries does your app use?",
+      "fields": [
+        {
+          "key": "packages", "label": "Package names (for more than one, put commas between them)", "value": "@acme/ui",
+          "check": "packages", "error": "Use npm package names with commas between them, for example @acme/ui, @acme/charts.", "example": "@acme/ui, @acme/charts"
+        },
+        {
+          "key": "root", "label": "In a monorepo: the app folder (leave it empty when the app is in the root)", "value": "", "optional": true,
+          "placeholder": "apps/shop", "check": "folder", "error": "Use a folder path without spaces, for example apps/shop.", "example": "apps/shop"
+        },
+        {
+          "key": "docs", "label": "Docs of the first library: a built Storybook, Compodoc or neo-docs folder (you can leave it empty)", "value": "", "optional": true,
+          "placeholder": "./storybook-static", "check": "folder", "error": "Use a folder path without spaces, for example ./storybook-static.", "example": "./storybook-static"
+        }
+      ],
+      "summary": "{packages}"
+    },
+    {
+      "id": "agents", "kind": "pick", "from": "agents", "checked": "all", "when": { "role": "app" },
+      "question": "Which agents do you use?", "summary": "{agentNames}"
+    },
+    {
+      "id": "companions", "kind": "pick", "from": "companions", "checked": "none", "optional": true, "when": { "role": "app" },
+      "question": "Add other MCP servers?",
+      "help": "They run next to mcpify, as their own servers. For Angular Material or another library, add its package name in the package question: mcpify serves any installed library.",
+      "summary": { "template": "{companionNames}", "empty": "No other servers" }
+    }
+  ]
+}

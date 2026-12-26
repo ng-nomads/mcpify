@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcpify.ngnomads.dev/start/data/questions.schema.json",
+  "title": "Questions of the flow page",
+  "description": "The questions, in order. A step shows only when its condition matches the answers.",
+  "type": "object",
+  "required": ["requiredError", "steps"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {"type": "string"},
+    "requiredError": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The error of an empty box that is not optional."
+    },
+    "steps": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/step"}}
+  },
+  "$defs": {
+    "condition": {
+      "type": "object",
+      "description": "All keys must match. A key is an answer: a value, a list of values (one of), true (filled) or false (empty). \"any\": a list of conditions (OR). \"not\": a condition that must not match.",
+      "properties": {
+        "any": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/condition"}},
+        "not": {"$ref": "#/$defs/condition"}
+      },
+      "additionalProperties": {
+        "anyOf": [{"type": "string"}, {"type": "boolean"}, {"type": "array", "items": {"type": "string"}}]
+      }
+    },
+    "text": {
+      "description": "A template such as \"{pkg}\", or an object: template, labels (by the value of the answer \"from\"; default: this step), or filled (the labels of the filled answers). \"empty\": the text when the result is empty.",
+      "anyOf": [
+        {"type": "string"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "template": {"type": "string"},
+            "from": {"type": "string"},
+            "labels": {"type": "object", "additionalProperties": {"type": "string"}},
+            "filled": {"type": "object", "additionalProperties": {"type": "string"}},
+            "empty": {"type": "string"}
+          }
+        }
+      ]
+    },
+    "option": {
+      "type": "object",
+      "required": ["value", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "value": {"type": "string", "minLength": 1},
+        "label": {"type": "string", "minLength": 1},
+        "hint": {"$ref": "#/$defs/text"}
+      }
+    },
+    "field": {
+      "type": "object",
+      "required": ["key", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9]*$",
+          "description": "The answer name. Templates use it as {key}."
+        },
+        "label": {"type": "string", "minLength": 1},
+        "value": {
+          "type": "string",
+          "description": "The default value. It can use {placeholders}, for example {pkg}-ai."
+        },
+        "placeholder": {"type": "string"},
+        "optional": {"type": "boolean", "description": "The box can stay empty."},
+        "check": {
+          "enum": ["package", "packages", "repo", "folder", "url"],
+          "description": "A named rule of engine/checks.js."
+        },
+        "error": {"type": "string", "minLength": 1, "description": "The error text when the check fails."},
+        "notEqual": {
+          "type": "object",
+          "description": "The value must differ from another answer.",
+          "required": ["key", "error"],
+          "additionalProperties": false,
+          "properties": {"key": {"type": "string"}, "error": {"type": "string", "minLength": 1}}
+        },
+        "example": {
+          "type": "string",
+          "description": "A second value that the test also tries. Default: only the value."
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": ["id", "kind", "question", "summary"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9]*$",
+          "description": "For a choice, also the answer name."
+        },
+        "kind": {
+          "enum": ["choice", "pick", "fields"],
+          "description": "choice: one option. pick: tick items of a data list (see from). fields: text boxes."
+        },
+        "when": {"$ref": "#/$defs/condition"},
+        "question": {"$ref": "#/$defs/text"},
+        "help": {"$ref": "#/$defs/text"},
+        "options": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/option"}},
+        "fields": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/field"}},
+        "summary": {"$ref": "#/$defs/text", "description": "The short answer on the trail chip."},
+        "from": {
+          "enum": ["agents", "companions"],
+          "description": "pick: the data list to pick from (agents.json or companions.json). The answer is the list of chosen ids, under the step id."
+        },
+        "checked": {
+          "enum": ["all", "none"],
+          "description": "pick: the items that are ticked at the start. Default: none."
+        },
+        "optional": {"type": "boolean", "description": "pick: the user can go on with no item ticked."}
+      }
+    }
+  }
+}

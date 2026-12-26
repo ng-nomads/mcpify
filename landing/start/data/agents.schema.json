@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcpify.ngnomads.dev/start/data/agents.schema.json",
+  "title": "Agents of the flow page",
+  "description": "One entry per AI agent. Everything that is special to an agent is here.",
+  "type": "object",
+  "required": ["agents"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "agents": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/agent" } }
+  },
+  "$defs": {
+    "agent": {
+      "type": "object",
+      "required": ["id", "name", "blocks"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Short id, the answer value of the agents step." },
+        "name": { "type": "string", "minLength": 1, "description": "Display name, for example Claude Code. The default title of its blocks." },
+        "blocks": {
+          "type": "object",
+          "description": "Blocks by slot. paths.json shows a slot with { \"insert\": \"agentBlock\", \"slot\": \"<slot>\" }. Slots today: setup, check.",
+          "additionalProperties": { "$ref": "#/$defs/slot" }
+        },
+        "notes": {
+          "type": "object",
+          "description": "Extra sentences, by slot. A template shows them with {notes.<slot>}.",
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "slot": {
+      "description": "One block, or a list of blocks. The block format is the one of paths.json.",
+      "anyOf": [
+        { "$ref": "paths.schema.json#/$defs/block" },
+        { "type": "array", "minItems": 1, "items": { "$ref": "paths.schema.json#/$defs/block" } }
+      ]
+    }
+  }
+}

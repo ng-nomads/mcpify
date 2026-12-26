@@ -1,0 +1,15 @@
+{
+  "$schema": "./companions.schema.json",
+  "companions": [
+    {
+      "id": "angular-cli",
+      "name": "Angular CLI MCP server",
+      "description": "The official Angular MCP server: Angular best practices, docs search, examples and project info.",
+      "link": "https://angular.dev/ai/mcp",
+      "serverName": "angular-cli",
+      "command": "npx",
+      "args": ["-y", "@angular/cli", "mcp"],
+      "notes": "It also takes --read-only (only tools that do not change the project) and --local-only (no internet tools). The flow does not add them."
+    }
+  ]
+}

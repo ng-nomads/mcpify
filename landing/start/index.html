@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find your mcpify commands</title>
+<meta name="description" content="Answer a few questions: do you build a library or an app, which libraries, which agents do you use. You get the exact mcpify commands and MCP config for your case.">
+<meta name="robots" content="index,follow">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://mcpify.ngnomads.dev/start/">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="flow.css">
+</head>
+<body>
+<header class="wrap top">
+  <div class="site-name">
+    <a class="brand" href="../" aria-label="mcpify home">
+      <img src="../assets/mcpify-mark.svg" alt="" width="54" height="54">
+      <span>mcpify</span>
+    </a>
+    <a class="byline" href="https://ngnomads.dev/" target="_blank" rel="noopener">by Ngnomads</a>
+  </div>
+  <nav class="nav" aria-label="Page">
+    <a class="keep" href="https://www.npmjs.com/package/@ng-nomads/mcpify" target="_blank" rel="noopener">npm</a>
+    <a class="btn" href="https://github.com/ng-nomads/mcpify" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03a9.5 9.5 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+      GitHub
+    </a>
+  </nav>
+</header>
+
+<main id="main" class="wrap">
+  <div class="intro">
+    <h1>Find your commands</h1>
+    <p>Answer a few questions. You get only the commands for your case, in the order to run them.</p>
+    <p class="cross">Need a skill instead of an MCP server? Use the <a href="https://llmify.ngnomads.dev/start/">llmify flow</a>.</p>
+  </div>
+  <ol class="trail" id="trail" aria-label="Your answers" hidden></ol>
+  <section class="stage" id="stage"></section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="../" aria-label="mcpify home">
+      <img src="../assets/mcpify-mark.svg" alt="" width="24" height="24">
+      <span>mcpify</span>
+    </a>
+    <nav aria-label="Links">
+      <a href="https://www.npmjs.com/package/@ng-nomads/mcpify" target="_blank" rel="noopener">Package on npm</a>
+      <a href="https://github.com/ng-nomads/mcpify" target="_blank" rel="noopener">Source on GitHub</a>
+      <a href="https://github.com/ng-nomads/mcpify/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="https://ngnomads.dev" target="_blank" rel="noopener">ng-nomads</a>
+      <span>MIT license</span>
+    </nav>
+  </div>
+</footer>
+<script type="module" src="flow.js"></script>
+</body>
+</html>

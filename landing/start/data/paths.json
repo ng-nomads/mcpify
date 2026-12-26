@@ -1,0 +1,48 @@
+{
+  "$schema": "./paths.schema.json",
+  "vars": { "mcpify": "npx @ng-nomads/mcpify", "mcpifyPin": "@ng-nomads/mcpify@1" },
+  "wordSets": {
+    "target": [
+      { "flag": "--package", "list": "{packages}" },
+      { "flag": "--root", "value": "{root}" },
+      { "flag": "--docs", "value": "{firstPackage}={docs}", "when": { "docs": true } }
+    ]
+  },
+  "server": { "name": "{server}", "command": "npx", "args": ["-y", "{mcpifyPin}", { "use": "target" }] },
+  "paths": {
+    "library": {
+      "when": { "role": "library" },
+      "groups": [
+        { "heading": "Run these, in this order", "blocks": [
+          { "title": "Set up the library repo (one time)", "command": ["{mcpify}", "init", "--project", "{project|quote}"],
+            "note": "init changes two files. {project}/package.json gets \"mcpify\": { \"data\": \"./mcp/library.json\" }. The root package.json gets the build:mcp script and @ng-nomads/mcpify as a dev dependency. To see the changes first, add --dry-run." },
+          { "title": "Install the new dev dependency", "code": "npm install" },
+          { "title": "After each library build", "code": "ng build {projectName} && npm run build:mcp",
+            "note": "This writes {dist}/mcp/library.json. {projectName} is the project name in angular.json; use yours if it is another name." },
+          { "title": "Check the data file", "command": ["{mcpify}", "inspect", "--dist", "{dist|quote}"],
+            "note": "The shipped line shows found." },
+          { "title": "Publish as usual", "code": "cd {dist|quote} && npm publish",
+            "note": "App teams then get your docs with the same command as before, with no --docs." }
+        ] },
+        { "heading": "What app teams run", "blocks": [
+          { "title": "The application path of this page",
+            "note": "App teams answer \"An application\" on this page, with {pkg} as the package. They get the setup for their agents. mcpify finds your data file in the installed package." }
+        ] }
+      ]
+    },
+    "app": {
+      "when": { "role": "app" },
+      "groups": [
+        { "heading": "Run these, in this order", "blocks": [
+          { "title": "See what mcpify finds", "command": ["{mcpify}", "inspect", { "use": "target" }],
+            "note": "Run it in the folder where your agent starts. Each library shows package found, with its entry points and items." },
+          { "insert": "agentBlock", "slot": "setup" },
+          { "title": "About the other servers", "when": { "companions": true }, "note": "{companionNotes}" }
+        ] },
+        { "heading": "Check it works", "intro": "First check that each agent sees the server. Then ask in agent mode: \"Which components does {firstPackage} have?\" A good answer shows calls of mcpify tools and names real selectors.", "blocks": [
+          { "insert": "agentBlock", "slot": "check" }
+        ] }
+      ]
+    }
+  }
+}

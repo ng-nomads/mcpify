@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcpify.ngnomads.dev/start/data/companions.schema.json",
+  "title": "Companion MCP servers of the flow page",
+  "description": "Other MCP servers that the user can set up next to mcpify, as their own server entries. mcpify does not proxy them.",
+  "type": "object",
+  "required": ["companions"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "companions": { "type": "array", "items": { "$ref": "#/$defs/companion" } }
+  },
+  "$defs": {
+    "companion": {
+      "type": "object",
+      "required": ["id", "name", "description", "link", "serverName", "command", "args"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Short id, the answer value of the companions step." },
+        "name": { "type": "string", "minLength": 1, "description": "Display name, for example Angular CLI MCP server." },
+        "description": { "type": "string", "minLength": 1, "description": "One line: what the server gives the agent." },
+        "link": { "type": "string", "pattern": "^https://", "description": "The official page of the server." },
+        "serverName": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The server name in the agent config. Also a bare TOML key." },
+        "command": { "type": "string", "minLength": 1, "description": "The command that starts the server, for example npx." },
+        "args": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "The arguments of the command." },
+        "notes": { "type": "string", "minLength": 1, "description": "Extra text for the result, for example optional flags." }
+      }
+    }
+  }
+}
