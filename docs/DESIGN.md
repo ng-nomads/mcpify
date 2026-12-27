@@ -35,6 +35,7 @@ An adapter is a pure reader. It gets the package folder and the docs folders. It
 | `package` (always) | `package.json` `exports`, `.d.ts` (re-exports and chunks through the type checker), FESM `.mjs`, `README.md` | Public API: kinds, selectors, inputs (signal and decorator), outputs, models, exportAs, standalone, content slots, types, JSDoc, defaults (from `input(...)` and field values: plain literals only, else `computed`), entry points. |
 | `shipped` | `mcp/library.json` in the package (from `mcpify build`) | The full model of the author build, with docs the consumer cannot see. |
 | `storybook` | `storybook-static/index.json` or `stories.json`, `*.stories.ts` (CSF), `*.mdx` | Story list, args, argTypes (description, default, options), story templates, docs descriptions, MDX text. |
+| `ngcode` (optional) | `manifests/ngcode.json` (schema version 1) from `@ng-nomads/storybook-addon-ngcode`, in the docs folders and the package folder | States with code (examples), template slots with the context type, public signals, slot descriptions, exportAs. Without the file the model has no `ngcode` report, so the output is the same as before. |
 | `compodoc` | `documentation.json` | Descriptions, input and output docs, defaults, service methods, `@example` tags. |
 | `neo-docs` | Its data folder: `library.json` (one library) or `site.json` + `libraries/<slug>/library.json`, and `guides.json` | Inputs with categories and defaults, slots, examples (HTML and TS), pages and guides. |
 
@@ -48,9 +49,11 @@ Later: TypeDoc JSON and `custom-elements.json`. Neither is in v1: few Angular li
 
 | Field | Order |
 | --- | --- |
-| Shape: kind, import path, selector, exportAs, standalone, member names, required, types | package, shipped, neo-docs, compodoc, storybook |
-| Text: description, deprecated | shipped, neo-docs, package, compodoc, storybook |
-| Defaults | neo-docs, shipped, package, compodoc, storybook |
+| Shape: kind, import path, selector, exportAs, standalone, member names, required, types, template slots, signals | package, shipped, ngcode, neo-docs, compodoc, storybook |
+| Text: description, deprecated | shipped, neo-docs, package, ngcode, compodoc, storybook |
+| Defaults | neo-docs, shipped, package, ngcode, compodoc, storybook |
+
+The ngcode adapter runs last, so a slot description of an earlier source stays. Only the states with `codeStatus: "ready"` become examples; an ngcode example replaces the Storybook story with the same id.
 
 Defaults from the FESM files: a plain literal (string, number, boolean, `null`, or an array or object of those) is kept as text. Any other expression becomes `computed`, and the tools show "default is computed at runtime". The expression itself is never shown: it can show internals, and it does not give the real value.
 
@@ -128,7 +131,7 @@ src/cli/        commands
 src/author/     init and editor config
 src/model/      LibraryModel and SourceResult types
 src/collect/    locate the package, run the adapters; merge/ holds the merge rules
-src/adapters/   package/ (declarations/, fesm/), shipped/, storybook/ (csf/), compodoc/, neo-docs/
+src/adapters/   package/ (declarations/, fesm/), shipped/, storybook/ (csf/), compodoc/, neo-docs/, ngcode/
 src/server/     MCP server; tools/, format/, usage/, search/
 src/shared/     ast/, files/, text/ helpers
 ```

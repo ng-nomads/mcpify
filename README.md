@@ -267,11 +267,26 @@ mcpify fills one model of the library from each source it finds. The best source
 | Storybook index | `storybook-static/index.json` or `stories.json` | **Done.** Story list, titles, files. |
 | Storybook CSF | `*.stories.ts` (from the index, or found in `--docs` folders) | **Done** for CSF3 and CSF2 with literal values: component, args, argTypes, story templates, `docs.source.code`, descriptions. Values imported from other files are not followed. |
 | Storybook MDX | `*.mdx` in `--docs` folders | **Partial.** Markdown text and the `<Meta of>` link. Doc blocks are removed, not rendered. |
+| ngcode manifest (optional) | `manifests/ngcode.json` in a `--docs` folder (or its `storybook-static/`), or a Storybook folder in the package | **Done.** States with HTML, TS and SCSS, template slots (`ng-template` with the context type), public signals, slot descriptions. See [Optional: ngcode component manifest](#optional-ngcode-component-manifest). |
 | Compodoc | `documentation.json` | **Done.** Components, directives, pipes, injectables, modules, `@example`. Additional pages are not read. |
 | neo-docs | Its `data/` folder: `library.json`, or `site.json` with `libraries/<slug>/` | **Done.** Entries, inputs, outputs, slots, examples, docs pages, guides. |
 | TypeDoc JSON | | Later. |
 | `custom-elements.json` | | Later. |
 | Host bindings, queries, host directives | | Later. |
+
+### Optional: ngcode component manifest
+
+[`@ng-nomads/storybook-addon-ngcode`](https://storybook-addon-ngcode.ngnomads.dev) 1.1 and later writes `manifests/ngcode.json` when you run `storybook build` (Storybook 11, with `features.componentsManifest` on; it is on by default in `@storybook/angular-vite`). You do not need it: without the file, mcpify gives the same output as before.
+
+To use it, point `--docs` to the built Storybook: `--docs @acme/ui=storybook-static`. `inspect` then shows an `ngcode` line with the path and the counts (`components`, `states`, `examples`, `templateSlots`, `signals`, `warnings`).
+
+What it adds:
+
+- **States as examples.** Each story with `codeStatus: "ready"` becomes an example for `get_examples`, with the HTML, TS and SCSS that the ngcode panel shows. It replaces the Storybook story with the same id. A `computed` or `none` state has no static code: `inspect` counts it (`statesWithoutCode`) and it is not an example.
+- **Template slots and signals** in `get_component`: each `<ng-template>` that the component reads, with the context type and the `let-` names, and the public signals.
+- **Gaps only for the rest.** The installed package stays the authority for the API (names, types, required). The manifest fills only what the package does not have, for example `exportAs` and slot descriptions.
+
+An unknown `schemaVersion` or a file that is not valid JSON gives a note in `inspect`, and the file is skipped. `mcpify build` keeps the manifest data in `mcp/library.json`.
 
 ## CLI reference
 
