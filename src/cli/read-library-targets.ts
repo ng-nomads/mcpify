@@ -17,7 +17,7 @@ export interface LibraryTarget {
 /** Returns the targets. Throws when there is no library or a docs folder has no clear library. */
 export function readLibraryTargets(options: CliOptions): LibraryTarget[] {
   if (options.packages.length === 0 && !options.dist) {
-    throw new Error('Give at least one --package <name> (or --dist <dir>). Run "mcpify help".');
+    throw new Error('Give at least one --package <name> (or --dist <dir>), or set MCPIFY_PACKAGE.');
   }
   const targets: LibraryTarget[] = options.packages.map((packageName) => ({ name: packageName, packageName, docsDirs: [] }));
   if (options.dist) {

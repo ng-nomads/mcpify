@@ -318,6 +318,22 @@ mcpify config --package <name> [--docs <package>=<dir>]... [--editor claude|curs
 
 Node 20 or later.
 
+### Settings from environment variables
+
+Some hosts run a fixed command. You cannot add flags there, but you can set environment variables. `serve` and `inspect` read these variables:
+
+| Variable | Meaning |
+| --- | --- |
+| `MCPIFY_PACKAGE` | One or more package names. Use commas or spaces between names. Not used if you give `--package` or `--dist`. |
+| `MCPIFY_ROOT` | Same as `--root`. |
+| `MCPIFY_DOCS` | `<package>=<dir>` items with commas between them. Same as `--docs`. |
+
+A flag wins over a variable. An empty variable has no effect.
+
+```sh
+MCPIFY_PACKAGE=@acme/ui npx -y @ng-nomads/mcpify
+```
+
 ## Security
 
 - **No code runs.** mcpify never imports or requires library files. It parses them as text and with the TypeScript parser.

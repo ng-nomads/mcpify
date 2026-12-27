@@ -3,6 +3,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
+import { readEnvOptions, type EnvOptions } from './env/read-env-options.js';
 
 /** The commands of the CLI. */
 export const COMMANDS = ['serve', 'init', 'build', 'inspect', 'config', 'help', 'version'] as const;
@@ -40,8 +41,12 @@ const CLI_FLAGS = {
   version: { type: 'boolean', short: 'v' },
 } as const;
 
-/** Parses the arguments (without `node` and the script path). */
-export function readCliOptions(args: string[]): CliOptions {
+/** The commands that also read settings from environment variables. */
+const ENV_COMMANDS: readonly CommandName[] = ['serve', 'inspect'];
+const NO_ENV_OPTIONS: EnvOptions = { packages: [], docs: [] };
+
+/** Parses the arguments (without `node` and the script path). A flag wins over an environment variable. */
+export function readCliOptions(args: string[], env: NodeJS.ProcessEnv = process.env): CliOptions {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
@@ -56,11 +61,13 @@ export function readCliOptions(args: string[]): CliOptions {
   let command = first as CommandName;
   if (values.help) command = 'help';
   if (values.version) command = 'version';
+  const fromEnv = ENV_COMMANDS.includes(command) ? readEnvOptions(env) : NO_ENV_OPTIONS;
+  const isLibraryGiven = values.package !== undefined || values.dist !== undefined;
   return {
     command,
-    packages: values.package ?? [],
-    root: values.root ?? process.cwd(),
-    docs: values.docs ?? [],
+    packages: values.package ?? (isLibraryGiven ? [] : fromEnv.packages),
+    root: values.root ?? fromEnv.root ?? process.cwd(),
+    docs: values.docs ?? fromEnv.docs,
     dist: values.dist,
     out: values.out,
     project: values.project,
@@ -106,5 +113,11 @@ Options:
   --json                inspect: print the full model as JSON.
   -h, --help            Show this help.
   -v, --version         Show the version.
+
+Environment (serve and inspect only). A flag wins over a variable.
+  MCPIFY_PACKAGE        Package names. Use commas or spaces between names.
+                        Not used if you give --package or --dist.
+  MCPIFY_ROOT           Same as --root.
+  MCPIFY_DOCS           <package>=<dir> items with commas between them. Same as --docs.
 
 mcpify reads files only. It never runs library code and makes no network calls.`;
