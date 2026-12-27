@@ -40,7 +40,7 @@ mcpify reads files only. It never runs library code and makes no network calls.
 
 ## MCP server or skill?
 
-mcpify gives the agent an MCP server: tools with a fixed schema, and answers from the version in `node_modules`. [llmify](https://llmify.ngnomads.dev/) gives the agent a skill: Markdown files that it reads, and that the library team can ship with its rules. Both make the agent use the real API. Most teams choose one, and you can use both. See [llmify or mcpify?](https://mcpify.ngnomads.dev/#choose-tool) for a side-by-side table, and [Starter workflow](https://mcpify.ngnomads.dev/start/) for the commands for your case.
+mcpify gives the agent an MCP server: tools with a fixed schema, and answers from the version in `node_modules`. [llmify](https://llmify.ngnomads.dev/) gives the agent a skill: Markdown files that it reads, and that the library team can ship with its rules. Both make the agent use the real API. Most teams choose one, and you can use both. See [llmify or mcpify?](https://mcpify.ngnomads.dev/#choose-tool) for a side-by-side table, and [Quick start page](https://mcpify.ngnomads.dev/start/) for the commands for your case.
 
 ## Get started and check it works
 

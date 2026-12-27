@@ -1,5 +1,5 @@
 /**
- * Runs the mcpify commands of the "Starter workflow" page with the built CLI. App path: the inspect
+ * Runs the mcpify commands of the "Quick start" page with the built CLI. App path: the inspect
  * command, the server arguments of each agent setup (with `inspect`, as serve would start a server), and
  * a compare with `mcpify config`. Library path: init (also with --dry-run), build:mcp, inspect --dist.
  */
