@@ -52,5 +52,6 @@ function formatExample(example: Example): string {
   if (example.description) lines.push(wrapLibraryText(example.description));
   if (example.html) lines.push('```html', example.html, '```');
   if (example.ts) lines.push('```ts', example.ts, '```');
+  if (example.scss) lines.push('```scss', example.scss, '```');
   return lines.join('\n');
 }

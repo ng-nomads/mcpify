@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "generator": { "name": "@ng-nomads/storybook-addon-ngcode", "version": "1.1.0" },
+  "components": [
+    {
+      "id": "components-button",
+      "title": "Components/Button",
+      "name": "ButtonComponent",
+      "selector": "acme-button",
+      "selectors": [{ "text": "acme-button", "element": "acme-button", "attributes": [], "classes": [] }],
+      "importPath": "@acme/ui",
+      "sourceFile": "src/button/button.component.ts",
+      "standalone": true,
+      "exportAs": ["acmeBtn"],
+      "description": "Manifest text for the button.",
+      "inputs": [
+        { "name": "label", "property": "label", "type": "string | null", "required": false, "defaultValue": "'Button'", "api": "signal", "declaration": "input()", "description": "Manifest text for label.", "fieldSources": {} },
+        { "name": "aria-label", "property": "ariaLabel", "type": "string", "required": false, "api": "signal", "declaration": "input()", "fieldSources": {} },
+        { "name": "secretInput", "property": "secretInput", "type": "string", "required": false, "api": "signal", "declaration": "input()", "fieldSources": {} }
+      ],
+      "outputs": [
+        { "name": "clicked", "property": "clicked", "type": "MouseEvent", "declaration": "output()", "fieldSources": {} }
+      ],
+      "slots": [
+        { "selector": "[acmeButtonIcon]", "description": "An icon before the label.", "fieldSources": {} },
+        { "selector": "*", "description": "The label content.", "fieldSources": {} }
+      ],
+      "queries": [],
+      "signals": [
+        { "name": "classes", "declaration": "computed()", "type": "string", "writable": false, "description": "The CSS classes of the host.", "fieldSources": {} }
+      ],
+      "states": [
+        {
+          "id": "components-button--primary", "name": "Primary", "exportName": "Primary",
+          "description": "The main action.", "args": { "label": "Save" }, "computedArgs": [], "codeStatus": "ready",
+          "html": "<acme-button label=\"Save\"></acme-button>",
+          "ts": "import { Component } from '@angular/core';\nimport { ButtonComponent } from '@acme/ui';\n\n@Component({ selector: 'app-example', imports: [ButtonComponent], template: `<acme-button label=\"Save\"></acme-button>` })\nexport class ExampleComponent {}",
+          "scss": ".host { display: block; }",
+          "fieldSources": {}
+        },
+        {
+          "id": "components-button--dynamic", "name": "Dynamic", "exportName": "Dynamic",
+          "args": {}, "computedArgs": [], "codeStatus": "computed", "reason": "the render function is not static", "fieldSources": {}
+        },
+        {
+          "id": "components-button--empty", "name": "Empty", "exportName": "Empty",
+          "args": {}, "computedArgs": [], "codeStatus": "none", "reason": "no component", "fieldSources": {}
+        }
+      ],
+      "fieldSources": {}
+    },
+    {
+      "id": "components-card",
+      "title": "Components/Card",
+      "name": "CardComponent",
+      "selector": "acme-card",
+      "selectors": [],
+      "sourceFile": "src/card/card.component.ts",
+      "standalone": false,
+      "exportAs": ["acmeCard"],
+      "inputs": [],
+      "outputs": [],
+      "slots": [
+        { "selector": "acme-card-header", "description": "Extra header content.", "fieldSources": {} },
+        { "selector": "*", "description": "The body of the card.", "fieldSources": {} }
+      ],
+      "queries": [
+        {
+          "property": "footer", "declaration": "contentChild()", "multiple": false, "required": false,
+          "locator": "'footer'", "locatorKind": "ref", "template": true, "resultType": "TemplateRef<any>",
+          "context": { "type": "CardFooterContext", "properties": [{ "name": "$implicit", "type": "string" }, { "name": "close", "type": "() => void" }] },
+          "description": "The footer template.", "fieldSources": {}
+        },
+        {
+          "property": "items", "declaration": "contentChildren()", "multiple": true, "required": false,
+          "locator": "ButtonComponent", "locatorKind": "type", "template": false, "fieldSources": {}
+        }
+      ],
+      "signals": [
+        { "name": "expanded", "declaration": "signal()", "type": "boolean", "writable": true, "fieldSources": {} }
+      ],
+      "states": [
+        {
+          "id": "components-card--with-footer", "name": "With footer", "exportName": "WithFooter",
+          "args": { "title": "Release notes" }, "computedArgs": [], "codeStatus": "ready",
+          "html": "<acme-card title=\"Release notes\">\n  <ng-template #footer let-title let-close=\"close\">{{ title }}</ng-template>\n</acme-card>",
+          "fieldSources": {}
+        }
+      ],
+      "fieldSources": {}
+    },
+    {
+      "id": "components-ghost",
+      "title": "Components/Ghost",
+      "name": "GhostComponent",
+      "selector": "acme-ghost",
+      "selectors": [],
+      "sourceFile": "src/ghost/ghost.component.ts",
+      "standalone": true,
+      "exportAs": [],
+      "inputs": [], "outputs": [], "slots": [], "queries": [], "signals": [], "states": [],
+      "fieldSources": {}
+    }
+  ],
+  "warnings": [
+    { "component": "Components/List", "file": "src/list.stories.ts", "reason": "the component is from a .d.ts file" }
+  ]
+}

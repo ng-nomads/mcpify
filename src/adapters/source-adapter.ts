@@ -34,5 +34,10 @@ export interface AdapterContext {
 /** One source adapter. */
 export interface SourceAdapter {
   source: SourceName;
+  /**
+   * An optional source is left out of the model when it finds nothing and has
+   * no notes. Then the output is the same as without the adapter.
+   */
+  optional?: boolean;
   read(context: AdapterContext): SourceResult;
 }

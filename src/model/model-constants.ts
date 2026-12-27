@@ -4,7 +4,7 @@
 export const SCHEMA_VERSION = 1;
 
 /** The name of a source adapter. */
-export type SourceName = 'package' | 'shipped' | 'neo-docs' | 'compodoc' | 'storybook';
+export type SourceName = 'package' | 'shipped' | 'neo-docs' | 'compodoc' | 'storybook' | 'ngcode';
 
 /** The kinds that are Angular declarations or injectables. */
 export const ANGULAR_KINDS = ['component', 'directive', 'pipe', 'service', 'ngmodule'] as const;

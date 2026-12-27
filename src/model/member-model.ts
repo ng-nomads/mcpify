@@ -1,4 +1,4 @@
-/** The members of an Angular item: inputs, outputs, slots and methods. */
+/** The members of an Angular item: inputs, outputs, slots, template slots, signals and methods. */
 import type { SourceName } from './model-constants.js';
 
 /** The default value text when the default is not a plain literal (it is computed at run time). */
@@ -45,6 +45,42 @@ export interface OutputMember {
 /** One `ng-content` slot. `*` is the default slot. */
 export interface ContentSlot {
   selector: string;
+  description?: string;
+}
+
+/** One property of a template context. `$implicit` is the value of `let-name`. */
+export interface TemplateContextProperty {
+  name: string;
+  type?: string;
+}
+
+/**
+ * One template that the parent gives in an `<ng-template>`: a content query
+ * that reads a `TemplateRef`. The ngcode manifest gives them.
+ */
+export interface TemplateSlot {
+  /** The class property of the query. */
+  property: string;
+  /** The first query argument as written: a class name or a quoted template ref name. */
+  locator?: string;
+  /** `type`: a directive class finds the template. `ref`: a template ref name (`#footer`) finds it. */
+  locatorKind?: 'type' | 'ref';
+  /** True when the component reads all matching templates. */
+  multiple?: boolean;
+  required?: boolean;
+  /** The type of the template context, for example `RowContext`. */
+  contextType?: string;
+  context?: TemplateContextProperty[];
+  description?: string;
+}
+
+/** One public signal of a component (`signal()`, `computed()`, `linkedSignal()`). */
+export interface SignalMember {
+  name: string;
+  /** The type of the value. */
+  type?: string;
+  /** True when a parent can set the value (`signal()`, `linkedSignal()`). */
+  writable?: boolean;
   description?: string;
 }
 

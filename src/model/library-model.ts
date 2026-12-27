@@ -3,7 +3,7 @@
  * Every adapter fills a part of it. The merge step joins the parts.
  * The server and the data file (`mcp/library.json`) use this model.
  */
-import type { ContentSlot, InputMember, MethodMember, OutputMember } from './member-model.js';
+import type { ContentSlot, InputMember, MethodMember, OutputMember, SignalMember, TemplateSlot } from './member-model.js';
 import type { ItemKind, SourceName } from './model-constants.js';
 
 export * from './member-model.js';
@@ -26,6 +26,10 @@ export interface ApiItem {
   outputs: OutputMember[];
   slots: ContentSlot[];
   methods: MethodMember[];
+  /** Templates that the parent gives in `<ng-template>` (from the ngcode manifest). */
+  templateSlots?: TemplateSlot[];
+  /** Public signals (from the ngcode manifest). */
+  signals?: SignalMember[];
   /** For an NgModule: the names that it exports. */
   exports?: string[];
   /** The name of the class that this class extends. */
@@ -51,6 +55,8 @@ export interface Example {
   description?: string;
   html?: string;
   ts?: string;
+  /** The styles of the example (from the ngcode manifest). */
+  scss?: string;
   /** Story args, used to make HTML when the story has no template. */
   args?: Record<string, unknown>;
   source: SourceName;

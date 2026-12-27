@@ -3,13 +3,11 @@
  * `inspect` report, the JSON model and the text of every tool call. A golden
  * test compares this text with a checked-in file.
  */
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { fileURLToPath } from 'node:url';
 import { formatReport } from '../../src/cli/run-inspect.js';
 import { collectLibrary, type CollectOptions } from '../../src/collect/collect-library.js';
 import type { LibraryModel } from '../../src/model/library-model.js';
-import { createServer } from '../../src/server/create-server.js';
+import { connectTools } from './call-tool.js';
 
 const FIXTURES = fileURLToPath(new URL('../fixtures', import.meta.url));
 
@@ -25,13 +23,10 @@ export async function writeGoldenText(options: CollectOptions): Promise<string> 
 }
 
 async function callAllTools(model: LibraryModel): Promise<string[]> {
-  const { server } = createServer([() => model], '0.0.0-golden');
-  const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
-  const client = new Client({ name: 'golden', version: '0.0.0' });
-  await Promise.all([server.connect(serverSide), client.connect(clientSide)]);
+  const { callTool, close } = await connectTools(model);
   const texts: string[] = [];
-  for (const [name, args] of listCalls(model)) texts.push(`# ${name} ${JSON.stringify(args)}\n${await callText(client, name, args)}`);
-  await client.close();
+  for (const [name, args] of listCalls(model)) texts.push(`# ${name} ${JSON.stringify(args)}\n${await callTool(name, args)}`);
+  await close();
   return texts;
 }
 
@@ -50,10 +45,4 @@ function listCalls(model: LibraryModel): Array<[string, Record<string, unknown>]
     calls.push(['get_usage', { name }], ['get_examples', { name, limit: 30 }]);
   }
   return calls;
-}
-
-async function callText(client: Client, name: string, args: Record<string, unknown>): Promise<string> {
-  const result = await client.callTool({ name, arguments: args });
-  const content = result.content as Array<{ text?: string }>;
-  return content.map((part) => part.text ?? '').join('\n');
 }

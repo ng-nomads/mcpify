@@ -4,14 +4,17 @@
  */
 import type { SourceName } from '../../model/library-model.js';
 
-/** The public API shape: the installed package is the truth. */
-export const SHAPE_ORDER: SourceName[] = ['package', 'shipped', 'neo-docs', 'compodoc', 'storybook'];
+/**
+ * The public API shape: the installed package is the truth. The ngcode manifest
+ * reads the source with the type checker, so it comes before the other docs tools.
+ */
+export const SHAPE_ORDER: SourceName[] = ['package', 'shipped', 'ngcode', 'neo-docs', 'compodoc', 'storybook'];
 
-/** Text for people: the author build and docs tools have the best text. */
-export const TEXT_ORDER: SourceName[] = ['shipped', 'neo-docs', 'package', 'compodoc', 'storybook'];
+/** Text for people: the author build and docs tools have the best text. The manifest fills gaps after the package. */
+export const TEXT_ORDER: SourceName[] = ['shipped', 'neo-docs', 'package', 'ngcode', 'compodoc', 'storybook'];
 
 /** Default values: neo-docs reads them from source; the package often has only an expression. */
-export const DEFAULT_ORDER: SourceName[] = ['neo-docs', 'shipped', 'package', 'compodoc', 'storybook'];
+export const DEFAULT_ORDER: SourceName[] = ['neo-docs', 'shipped', 'package', 'ngcode', 'compodoc', 'storybook'];
 
 /** The sources that know the public API. */
 export const API_SOURCES = new Set<SourceName>(['package', 'shipped']);

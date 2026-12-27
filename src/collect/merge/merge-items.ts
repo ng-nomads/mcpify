@@ -31,6 +31,8 @@ const ITEM_FIELD_ORDER = {
   abstract: SHAPE_ORDER,
   description: TEXT_ORDER,
   deprecated: TEXT_ORDER,
+  templateSlots: SHAPE_ORDER,
+  signals: SHAPE_ORDER,
 } as const;
 
 /** The list order of kinds. */

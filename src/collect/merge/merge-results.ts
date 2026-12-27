@@ -9,7 +9,7 @@ import { SHAPE_ORDER, pickField } from './field-priority.js';
 import { matchNameHint } from './match-name-hint.js';
 import { mergeItems } from './merge-items.js';
 
-const EXAMPLE_ORDER: SourceName[] = ['neo-docs', 'shipped', 'storybook', 'compodoc', 'package'];
+const EXAMPLE_ORDER: SourceName[] = ['neo-docs', 'shipped', 'ngcode', 'storybook', 'compodoc', 'package'];
 
 /** Merges the adapter results. `fallbackName` is used when no source names the library. */
 export function mergeResults(results: SourceResult[], fallbackName: string): LibraryModel {
@@ -41,7 +41,7 @@ export function mergeResults(results: SourceResult[], fallbackName: string): Lib
 
 function mergeExamples(examples: PartialExample[], model: LibraryModel): Example[] {
   const typeAliases = readTypeAliases(model.items);
-  const sorted = [...examples].sort((a, b) => EXAMPLE_ORDER.indexOf(a.source) - EXAMPLE_ORDER.indexOf(b.source));
+  const sorted = dropReplacedStories(examples).sort((a, b) => EXAMPLE_ORDER.indexOf(a.source) - EXAMPLE_ORDER.indexOf(b.source));
   const seen = new Set<string>();
   const merged: Example[] = [];
   for (const { itemHint, ...example } of sorted) {
@@ -53,6 +53,12 @@ function mergeExamples(examples: PartialExample[], model: LibraryModel): Example
     merged.push(removeUndefined(withHtml));
   }
   return merged;
+}
+
+/** An ngcode state has the code of the story, so it replaces the Storybook story with the same id. */
+function dropReplacedStories(examples: PartialExample[]): PartialExample[] {
+  const stateIds = new Set(examples.filter((example) => example.source === 'ngcode').map((example) => example.id));
+  return examples.filter((example) => example.source !== 'storybook' || !stateIds.has(example.id));
 }
 
 function mergePages(pages: PartialPage[], model: LibraryModel): LibraryModel['pages'] {

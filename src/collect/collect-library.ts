@@ -9,6 +9,7 @@ import { shippedAdapter } from '../adapters/shipped/read-shipped-source.js';
 import { neoDocsAdapter } from '../adapters/neo-docs/read-neo-docs-source.js';
 import { compodocAdapter } from '../adapters/compodoc/read-compodoc-source.js';
 import { storybookAdapter } from '../adapters/storybook/read-storybook-source.js';
+import { ngcodeAdapter } from '../adapters/ngcode/read-ngcode-source.js';
 import type { LibraryModel } from '../model/library-model.js';
 import { createEmptyResult, type SourceResult } from '../model/source-result.js';
 import { locateInstalledPackage, readPackageFolder, type PackageLocation } from './locate-package.js';
@@ -26,8 +27,8 @@ export interface CollectOptions {
   readShipped?: boolean;
 }
 
-/** All adapters, in the order that they run. */
-export const ADAPTERS: SourceAdapter[] = [packageAdapter, shippedAdapter, neoDocsAdapter, compodocAdapter, storybookAdapter];
+/** All adapters, in the order that they run. The optional ngcode adapter is last, so it only fills gaps. */
+export const ADAPTERS: SourceAdapter[] = [packageAdapter, shippedAdapter, neoDocsAdapter, compodocAdapter, storybookAdapter, ngcodeAdapter];
 
 /** Collects the model of one library. */
 export function collectLibrary(options: CollectOptions): LibraryModel {
@@ -37,9 +38,15 @@ export function collectLibrary(options: CollectOptions): LibraryModel {
   const results: SourceResult[] = [];
   for (const adapter of ADAPTERS) {
     if (adapter.source === 'shipped' && options.readShipped === false) continue;
-    results.push(runAdapter(adapter, context));
+    const result = runAdapter(adapter, context);
+    if (!isLeftOut(adapter, result)) results.push(result);
   }
   return mergeResults(results, options.packageName ?? location?.packageJson.name ?? 'unknown-library');
+}
+
+/** An optional source that found nothing and has no notes is left out of the model. */
+function isLeftOut(adapter: SourceAdapter, result: SourceResult): boolean {
+  return adapter.optional === true && !result.report.found && result.report.notes.length === 0;
 }
 
 function locatePackage(options: CollectOptions): PackageLocation | undefined {

@@ -5,6 +5,7 @@ import { isExampleOf, readItemId } from '../../model/item-id.js';
 import { COMPUTED_DEFAULT, COMPUTED_DEFAULT_NOTE, NO_SELECTOR_TEXT, type ApiItem, type InputMember, type LibraryModel, type OutputMember } from '../../model/library-model.js';
 import { summarize } from '../../shared/text/clean-text.js';
 import { findOwnerModule } from '../../usage/write-usage.js';
+import { writeSignals, writeTemplateSlots } from './format-template-slots.js';
 
 /** `short` gives one line per member; `full` gives all text and the methods. */
 export type Detail = 'short' | 'full';
@@ -20,6 +21,7 @@ export function formatItem(model: LibraryModel, apiItem: ApiItem, detail: Detail
     lines.push('', '## Content slots (ng-content)');
     for (const slot of apiItem.slots) lines.push(`- \`${slot.selector === '*' ? 'default slot' : slot.selector}\`${slot.description ? `: ${slot.description}` : ''}`);
   }
+  lines.push(...writeTemplateSlots(model, apiItem, detail), ...writeSignals(apiItem, detail));
   if (apiItem.exports?.length) lines.push('', `## Exports`, apiItem.exports.join(', '));
   const showMethods = detail === 'full' || apiItem.kind === 'service' || apiItem.kind === 'class';
   if (showMethods && apiItem.methods.length > 0) {
