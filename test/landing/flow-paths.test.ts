@@ -1,5 +1,5 @@
 /**
- * Walks every path through the questions of the "Find your commands" page (landing/start) and checks each
+ * Walks every path through the questions of the "Starter workflow" page (landing/start) and checks each
  * result: the texts, the field checks, the blocks, valid JSON and TOML, and the MCP servers in each agent setup.
  */
 import { describe, expect, test } from 'vitest';

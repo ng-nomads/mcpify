@@ -1,5 +1,5 @@
 /**
- * Tests of the data files of the "Find your commands" page (landing/start/data): the schemas, the template
+ * Tests of the data files of the "Starter workflow" page (landing/start/data): the schemas, the template
  * names, and the links between the files (inserts, slots, lists, word sets, pick lists).
  */
 import { describe, expect, test } from 'vitest';

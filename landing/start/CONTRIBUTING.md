@@ -1,4 +1,4 @@
-# Contribute to the "Find your commands" page
+# Contribute to the "Starter workflow" page
 
 The page asks some questions. Then it shows the commands and the MCP config for the answers, in order.
 All questions, agents, companion servers and commands are in JSON files in `data/`. To change the page, you change these files. You do not change JavaScript.
