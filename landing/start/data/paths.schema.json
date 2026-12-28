@@ -24,6 +24,11 @@
       "additionalProperties": {"$ref": "#/$defs/block"}
     },
     "paths": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/path"}},
+    "next": {
+      "type": "array",
+      "description": "The \"What next\" list under the commands. The items whose condition matches the answers show, in order.",
+      "items": {"$ref": "#/$defs/nextItem"}
+    },
     "server": {
       "type": "object",
       "description": "The main MCP server, the first item of the forEach list \"server\". Its args are command words.",
@@ -37,6 +42,18 @@
     }
   },
   "$defs": {
+    "nextItem": {
+      "type": "object",
+      "required": ["title", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "title": {"type": "string", "minLength": 1},
+        "text": {"type": "string", "minLength": 1},
+        "href": {"type": "string", "description": "A link. An address that starts with http opens in a new tab."},
+        "link": {"type": "string", "description": "The text of the link. Default: Open."},
+        "when": {"$ref": "#/$defs/condition"}
+      }
+    },
     "condition": {"$ref": "questions.schema.json#/$defs/condition"},
     "lines": {"anyOf": [{"type": "string"}, {"type": "array", "minItems": 1, "items": {"type": "string"}}]},
     "word": {

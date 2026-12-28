@@ -73,6 +73,15 @@ Add only servers with an official page. Do not add a server for a library: mcpif
    - `command`: a list of words. A long command goes on more lines. A word is a template, `{"quote": "..."}`, `{"flag": "--name", "value": "{answer}"}` (left out when empty), `{"flag": "--package", "list": "{packages}"}` (the flag once per comma item) or `{"use": "target"}`. An object word can have a `when`.
 4. To add a slot of the chosen agents, use `{"insert": "agentBlock", "slot": "setup"}`.
 
+## Change the "What next" list
+
+The result screen ends with a "What next" list. It comes from `next` in `data/paths.json`.
+
+- An item has a `title` and a `text`, and an optional `href` and `link` (the link text).
+- Add a `when` condition to show an item only for some answers.
+- Templates such as `{pkg}` work in each text.
+- Each path must show 3 or more items. The test checks this.
+
 ## Test
 
 ```sh

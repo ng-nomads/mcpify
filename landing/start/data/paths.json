@@ -44,5 +44,14 @@
         ] }
       ]
     }
-  }
+  },
+  "next": [
+    {"title": "Test it in an app", "text": "Install the new {pkg} in a test app and answer \"An application\" on this page. Ask the agent which components {pkg} has.", "when": {"role": "library"}},
+    {"title": "Make it part of each release", "text": "Run npm run build:mcp in your release script, after the build. Then each version of {pkg} has its own data file.", "when": {"role": "library"}},
+    {"title": "Tell your users", "text": "Add one line to the README of {pkg}: app teams can set up mcpify at mcpify.ngnomads.dev/start.", "when": {"role": "library"}},
+    {"title": "After each update", "text": "mcpify reads node_modules when it starts. After you update a library, restart the server or the agent.", "when": {"role": "app"}},
+    {"title": "Add the rules of the library team (optional)", "text": "mcpify gives the API. The llmify skill also gives the rules and patterns of the library team.", "href": "https://llmify.ngnomads.dev/start/", "link": "Set up llmify"},
+    {"title": "Read all the options", "text": "The README lists all tools, settings and environment variables.", "href": "https://github.com/ng-nomads/mcpify#readme", "link": "Open the README"},
+    {"title": "Ask or report", "text": "Is a step not clear, or does something not work? Open an issue on GitHub. Questions are welcome too.", "href": "https://github.com/ng-nomads/mcpify/issues", "link": "Open an issue"}
+  ]
 }

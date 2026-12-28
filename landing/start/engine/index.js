@@ -6,6 +6,7 @@ import { ITEM_LISTS } from './items.js';
 import { makeScope, textOf } from './template.js';
 
 export { resultGroups, findPath } from './result.js';
+export { nextSteps } from './next.js';
 export { fill, makeScope, textOf } from './template.js';
 
 /** The data file names, in the folder data/. An item list file (see ITEM_LISTS) holds one array of its name. */

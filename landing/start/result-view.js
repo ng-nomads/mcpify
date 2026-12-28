@@ -1,5 +1,5 @@
 /** The last screen: the commands, in groups, each with its own numbers. */
-import { resultGroups } from './engine/index.js';
+import { nextSteps, resultGroups } from './engine/index.js';
 import { copyButton, element } from './dom.js';
 
 function blockView(block, index) {
@@ -14,6 +14,26 @@ function blockView(block, index) {
   ]);
 }
 
+/** One "What next" card. A link opens in a new tab when it goes to another site. */
+function nextView(item) {
+  const external = item.href?.startsWith('http');
+  const link = item.href && element('a', {
+    href: item.href, textContent: item.link ?? 'Open',
+    ...(external ? { target: '_blank', rel: 'noopener' } : {}),
+  });
+  return element('li', {}, [element('strong', { textContent: item.title }), element('p', { textContent: item.text }), link]);
+}
+
+/** The "What next" section, or nothing when the data has no items for these answers. */
+function nextSection(data, answers) {
+  const items = nextSteps(data, answers);
+  if (items.length === 0) return undefined;
+  return element('section', { className: 'next', ariaLabel: 'What next' }, [
+    element('h3', { textContent: 'What next' }),
+    element('ol', { className: 'next-list' }, items.map(nextView)),
+  ]);
+}
+
 /** The result screen for these answers. `data` is the loaded data (see engine/index.js). */
 export function resultView(data, answers, startAgain) {
   const groups = resultGroups(data, answers);
@@ -24,5 +44,5 @@ export function resultView(data, answers, startAgain) {
   ]));
   const again = element('button', { type: 'button', className: 'btn', textContent: 'Start again' });
   again.addEventListener('click', startAgain);
-  return [element('p', { className: 'count', textContent: 'Your commands' }), ...sections, element('div', { className: 'row' }, again)];
+  return [element('p', { className: 'count', textContent: 'Your commands' }), ...sections, nextSection(data, answers), element('div', { className: 'row' }, again)].filter(Boolean);
 }
