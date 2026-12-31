@@ -303,6 +303,13 @@ footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--i
   table.cards td:first-child { font-weight: 600; color: var(--ink); padding-top: 0; }
   table.cards td:first-child::before { display: none; }
 }
+/* Try our other tools */
+.tool-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; margin: 24px 0 0; padding: 0; list-style: none; }
+.tool-list li { display: flex; min-width: 0; margin: 0; }
+.tool-list a { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 44px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink-2); text-decoration: none; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+.tool-list a:hover, .tool-list a:focus-visible { border-color: var(--accent); color: var(--ink-2); }
+.tool-list strong { color: var(--ink); font-weight: 500; }
+.tool-list .tool-name { color: var(--accent); font: 500 14.5px/1.4 var(--mono); }
 </style>
 </head>
 <body>
@@ -572,6 +579,52 @@ npm run build:mcp            <span class="c"># adds mcp/library.json</span></cod
       </ol>
     </div>
   </section>
+
+  <!-- other-tools:start -->
+  <section id="other-tools" class="other-tools" aria-labelledby="other-tools-title">
+    <div class="wrap">
+      <h2 id="other-tools-title">Try our other tools</h2>
+      <p class="intro">Each tool does one job and works alone.</p>
+      <ul class="tool-list">
+        <li><a href="https://neodocs.ngnomads.dev/" target="_blank" rel="noopener">
+          <strong>A docs site for my Angular library</strong>
+          <span class="tool-name">neo-docs</span>
+          <span>It reads your source, so the API tables always match the code. Each component gets a live anatomy view.</span>
+        </a></li>
+        <li><a href="https://llmify.ngnomads.dev/" target="_blank" rel="noopener">
+          <strong>AI agents that use my library correctly</strong>
+          <span class="tool-name">llmify</span>
+          <span>For library teams. Ship an agent skill and llms.txt files with your package, so every user's agent knows the real API.</span>
+        </a></li>
+        <li><a href="https://declaudify.ngnomads.dev/" target="_blank" rel="noopener">
+          <strong>An app that does not look like the default AI UI</strong>
+          <span class="tool-name">declaudify</span>
+          <span>Your agent follows your design system or your style, and a check finds the default AI look.</span>
+        </a></li>
+        <li><a href="https://storybook-addon-ngcode.ngnomads.dev/" target="_blank" rel="noopener">
+          <strong>Angular code next to each Storybook story</strong>
+          <span class="tool-name">storybook-addon-ngcode</span>
+          <span>Shows the template, component and styles of each story, made from the component and its args.</span>
+        </a></li>
+        <li><a href="https://storybook-addon-anatomy.ngnomads.dev/" target="_blank" rel="noopener">
+          <strong>A component explained with notes and arrows</strong>
+          <span class="tool-name">storybook-addon-anatomy</span>
+          <span>Handwritten notes, slots and a box-model overlay on top of the live component in Storybook.</span>
+        </a></li>
+        <li><a href="https://ngflex2tailwind.ngnomads.dev/" target="_blank" rel="noopener">
+          <strong>Leave Angular Flex Layout</strong>
+          <span class="tool-name">ngflex2tailwind</span>
+          <span>Moves fxLayout, fxFlex and the other Flex Layout directives to Tailwind classes.</span>
+        </a></li>
+        <li><a href="https://tailwind2css.ngnomads.dev/" target="_blank" rel="noopener">
+          <strong>Leave Tailwind</strong>
+          <span class="tool-name">tailwind2css</span>
+          <span>Turns the Tailwind classes in your HTML, TypeScript and SCSS into plain CSS rules.</span>
+        </a></li>
+      </ul>
+    </div>
+  </section>
+  <!-- other-tools:end -->
 </main>
 
 <footer>
